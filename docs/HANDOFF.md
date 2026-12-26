@@ -33,10 +33,20 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、Pages 與公開清單狀態
-- 儲存庫：`peterkuo/uk-ir35-rate`（公開倉，`main` 分支根目錄發布 GitHub Pages）
+- 儲存庫：`https://github.com/peterkuo/uk-ir35-rate`（公開倉，`main` 分支根目錄發布 GitHub Pages）
 - 正式網址：`https://peterkuo.github.io/uk-ir35-rate/`
-- 公開目錄投遞：待發布後透過 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-ir35-rate --publish --queue` 投遞至 `webApps` 佇列（註明 `(A)` 類 `data-region="GB"`）。
+- 上線版號：`v001 · Beta`（初次部署提交 `b2db00443e2f8e3d3467c9410d41e4817e4b837f`，Pages build `1505971080` status=`built`，`smoke.mjs --url` 驗證 `index`/`version.js`/`offline.html` 皆為 200 OK）
+- 公開目錄投遞：已透過 `publish-app.mjs uk-ir35-rate --publish --queue` 投遞至 `webApps` 佇列（`directory_queue` id `#209`，`status: pending`，`data-region="GB"`）；待 `webApps` 窗口執行 `directory-queue.mjs flush` 一次收錄。
+- 本機測試清單（`catalog.local`）：執行 `catalog.mjs --add` 時因 `@catalog` 鎖（id `2002`）被外部行程持續佔用而逾時；待 `@catalog` 釋放後可補跑：
+  `node C:\projects\webApp\webapp-kit\tools\catalog.mjs --add uk-ir35-rate "UK IR35 Rate"`
 
 ## 已測項目與下一步
 - `.github/workflows/verify.yml` 因目前本機 `gh` OAuth token 僅具 `gist, read:org, repo` 權限（缺 `workflow` scope）無法隨初次推送上傳，已自本輪提交暫時移除（不影響 GitHub Pages `main` 根目錄靜態發布與本機全項驗證）；待日後執行 `gh auth refresh -s workflow` 後即可視需要補回。
-- 本輪完成本機 `verify.mjs`、`stability-lint`、`stability-smoke` 與無頭瀏覽器互動實測後推送 `origin/main`、啟用 GitHub Pages 並投遞 `webApps` 佇列。
+- 已完成自動化驗證（全部於最後程式碼修改後通過）：
+  - `node tools/prepare-preview.mjs`：`Preview v001`
+  - `node --test tools/verify.mjs`：20/20 PASS（含 HMRC 2026/27 & 2025/26 稅制精算與邊界測試、18 語 `directory-names.json` 驗證、`offline.html` 一致性與授權）
+  - `node ..\webapp-kit\tools\stability-lint.mjs uk-ir35-rate --strict`：0 error(s), 0 warn(s)
+  - `node ..\webapp-kit\tools\stability-smoke.mjs uk-ir35-rate --wait 60`：5/5 gates PASS
+  - 無頭 Edge（`1280×800` 與 `390×844`）：0 溢位、0 裁切、0 遮擋、手機首屏完整呈現試算與操作鍵、Reset Undo 與 `localStorage` 重整還原、`file:///.../offline.html` 離線互動 0 錯誤
+  - `node tools/smoke.mjs --url https://peterkuo.github.io/uk-ir35-rate/`：PASS（`v001`, 200 OK）
+- 待實機項目：iPhone Safari / Android Chrome 實機加入主畫面與離線重開確認；Beta 轉正式版前依 `PERSONA-QA.md` 執行 5 角色黑盒驗貨。
