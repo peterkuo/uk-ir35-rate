@@ -1,0 +1,42 @@
+# uk-ir35-rate 接手紀錄
+
+## 目標與使用情境
+- 專案定位：英國合約承包商（UK contractors）專用 Inside IR35（Umbrella PAYE）vs Outside IR35（Ltd salary + dividends）真實日薪比較試算工具，100% 本機零上傳、零會計師導流廣告。
+- 地區分類與代碼：**`(A)` 類硬法規／硬格式地區限定 App**，地區代碼 **`GB`**（公開清單標記 `data-region="GB"`）。
+- 介面語系：依方案 B 規格僅提供目標地區英文（`en`，en-GB 英式拼字與英國稅務術語）；`tools/directory-names.json` 仍完整提供 18 語系簡短公開名稱並註明適用地區（GB）。
+
+## 專案狀態與版本
+- 目前版本：`v001 · Beta`（`version.js` 為 `const RELEASE = 'v001';`，介面頂部顯示 `v001 · Beta by TaiOne`）。
+- 採用 HMRC **2026/27**（預設）與 **2025/26** 稅制常數：
+  - 個人免稅額 £12,570（£100,000 以上每 £2 減 £1，於 £125,140 歸零）。
+  - 雇主 NI 15%（超過 £5,000 Secondary Threshold）、學徒稅（Apprenticeship Levy）0.5%（可於設定關閉）、員工 NI 8% / 2%（£12,570–£50,270 / >£50,270）。
+  - 支援 England/Wales/NI 與 Scotland 所得稅級距切換。
+  - 公司稅（Corporation Tax）：£50k 以下 19%、£250k 以上 25%、中間採 Marginal Relief（3/200）。
+  - 股利稅：免稅額 £500；2026/27 為 10.75% / 35.75% / 39.35%（2025/26 為 8.75% / 33.75% / 39.35%）。
+- 結果區與「？」說明頁皆明確標示本機試算免責聲明與 HMRC 年度常數依據。
+
+## 檔案分工與資料保存
+- `calc.js`：純計算模組（Inside PAYE 反推解算、Outside Ltd + 股利、等值 Inside 日薪二分搜尋），可獨立於 Node.js 單元測試並隨 `offline.mjs` 內嵌至 `offline.html`。
+- `app.js`：UI 狀態與 DOM 綁定，`localStorage` 鍵 `uk-ir35-rate.state.v1`（含 `schemaVersion: 1` 與 `try/catch` 容錯），支援 `#rate=...&days=...` URL fragment 深層分享、Reset 4.5s Undo Top-Layer Toast（`popover="manual"`）與全域錯誤逃生提示。
+- `index.html` / `style.css`：無印風格極簡響應式介面，預留 `--top-gap` 安全間距與等寬數字 `tabular-nums`。
+- `locales.js`：GB `en` 字串字典（Beta 期單語）。
+- `tools/icons.mjs`：自製雙柱平衡幾何圖示（#345747 / #f5f3ec）。
+
+## 本機預覽、測試與發布指令
+```powershell
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node ..\webapp-kit\tools\stability-lint.mjs uk-ir35-rate
+node ..\webapp-kit\tools\stability-smoke.mjs uk-ir35-rate
+node tools/preview.mjs
+```
+
+## GitHub 儲存庫、Pages 與公開清單狀態
+- 儲存庫：`peterkuo/uk-ir35-rate`（公開倉，`main` 分支根目錄發布 GitHub Pages）
+- 正式網址：`https://peterkuo.github.io/uk-ir35-rate/`
+- 公開目錄投遞：待發布後透過 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs uk-ir35-rate --publish --queue` 投遞至 `webApps` 佇列（註明 `(A)` 類 `data-region="GB"`）。
+
+## 已測項目與下一步
+- `.github/workflows/verify.yml` 因目前本機 `gh` OAuth token 僅具 `gist, read:org, repo` 權限（缺 `workflow` scope）無法隨初次推送上傳，已自本輪提交暫時移除（不影響 GitHub Pages `main` 根目錄靜態發布與本機全項驗證）；待日後執行 `gh auth refresh -s workflow` 後即可視需要補回。
+- 本輪完成本機 `verify.mjs`、`stability-lint`、`stability-smoke` 與無頭瀏覽器互動實測後推送 `origin/main`、啟用 GitHub Pages 並投遞 `webApps` 佇列。

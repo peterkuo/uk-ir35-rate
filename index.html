@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare Inside IR35 (Umbrella) vs Outside IR35 (Limited Company) true take-home day rates for UK contractors in 2026/27 — 100% offline, zero lead-gen.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UK IR35 Rate — Inside vs Outside Take-Home Calc">
+  <meta property="og:description" content="Compare Inside IR35 (Umbrella) vs Outside IR35 (Ltd salary + dividends) true take-home day rates for UK contractors. 100% local, offline, zero accountant lead-gen.">
+  <title>UK IR35 Rate</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-wrap">
+        <strong dir="ltr">UK IR35 Rate</strong>
+        <small id="version" class="version-line" dir="ltr"></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; tax settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="context-bar">
+      <p id="contextSummary" class="context-text"></p>
+      <button id="openSettings" type="button" class="link-btn" data-text="taxSettings">Tax settings</button>
+    </div>
+
+    <section class="inputs-card" aria-label="Contract inputs">
+      <div class="input-group">
+        <label for="dayRate" data-text="dayRateLabel">Contract day rate (£)</label>
+        <div class="stepper-row">
+          <button id="rateDown" type="button" class="step-btn" aria-label="Decrease day rate by £25">−£25</button>
+          <div class="currency-wrap">
+            <span class="currency-prefix" aria-hidden="true">£</span>
+            <input id="dayRate" type="number" inputmode="decimal" min="50" max="10000" step="5" value="550">
+          </div>
+          <button id="rateUp" type="button" class="step-btn" aria-label="Increase day rate by £25">+£25</button>
+        </div>
+        <div id="ratePresets" class="preset-row" role="group" aria-label="Quick day rates">
+          <button type="button" class="preset-btn" data-rate="400">£400</button>
+          <button type="button" class="preset-btn" data-rate="500">£500</button>
+          <button type="button" class="preset-btn" data-rate="650">£650</button>
+          <button type="button" class="preset-btn" data-rate="800">£800</button>
+        </div>
+      </div>
+
+      <div class="input-group days-group">
+        <label for="workingDays" data-text="workingDaysLabel">Working days / year</label>
+        <div class="days-row">
+          <input id="workingDays" type="number" inputmode="numeric" min="1" max="365" step="1" value="220">
+          <span id="weeksHint" class="weeks-hint">44 wks · £121,000 gross</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-grid" aria-label="Take-home comparison">
+      <article id="insideCard" class="result-card">
+        <div class="card-head">
+          <span class="card-kicker" data-text="insideTitle">Inside IR35</span>
+          <span class="card-tag" data-text="insideTag">Umbrella PAYE</span>
+        </div>
+        <div class="hero-row" dir="ltr">
+          <output id="insideDaily" class="hero-rate">£319</output>
+          <span class="per-day" data-text="perDay">/day</span>
+        </div>
+        <div id="insideSub" class="card-sub" dir="ltr">£70,252/yr · £5,854/mo · 58.1%</div>
+        <div class="bar-track" aria-hidden="true">
+          <span id="insideBarNet" class="bar-net"></span>
+          <span id="insideBarTax" class="bar-tax"></span>
+          <span id="insideBarEmp" class="bar-emp"></span>
+        </div>
+      </article>
+
+      <article id="outsideCard" class="result-card">
+        <div class="card-head">
+          <span class="card-kicker" data-text="outsideTitle">Outside IR35</span>
+          <span class="card-tag" data-text="outsideTag">Ltd Company</span>
+        </div>
+        <div class="hero-row" dir="ltr">
+          <output id="outsideDaily" class="hero-rate">£338</output>
+          <span class="per-day" data-text="perDay">/day</span>
+        </div>
+        <div id="outsideSub" class="card-sub" dir="ltr">£74,277/yr · £6,190/mo · 61.4%</div>
+        <div id="outsideRetained" class="retained-note" hidden></div>
+        <div class="bar-track" aria-hidden="true">
+          <span id="outsideBarNet" class="bar-net"></span>
+          <span id="outsideBarTax" class="bar-tax"></span>
+          <span id="outsideBarEmp" class="bar-emp"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="gap-card" aria-live="polite">
+      <div id="gapHeadline" class="gap-headline"></div>
+      <div id="equivHeadline" class="gap-sub"></div>
+    </section>
+
+    <div class="action-row">
+      <button id="share" type="button" class="primary-btn" data-text="shareSummary">Share summary</button>
+      <button id="reset" type="button" class="secondary-btn" data-text="clear">Reset defaults</button>
+    </div>
+
+    <section class="breakdown-card" aria-label="Annual breakdown">
+      <div class="breakdown-head">
+        <h2 data-text="breakdownTitle">Annual breakdown</h2>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot dot-net"></i>Net</span>
+          <span><i class="dot dot-tax"></i>Tax</span>
+          <span><i class="dot dot-emp"></i>Employer / costs</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-text="colItem">Item</th>
+              <th scope="col" data-text="insideTitle">Inside IR35</th>
+              <th scope="col" data-text="outsideTitle">Outside IR35</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+      <p class="disclaimer" data-text="resultsDisclaimer"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; tax settings</h2>
+      <button id="close" type="button" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-section" aria-labelledby="settingsHeading">
+      <h3 id="settingsHeading" data-text="settingsHeading">Tax &amp; company assumptions</h3>
+      <div class="settings-grid">
+        <label class="field">
+          <span data-text="taxYearLabel">UK tax year</span>
+          <select id="taxYear">
+            <option value="2026-27">2026/27 (Current)</option>
+            <option value="2025-26">2025/26 (Prior)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-text="nationLabel">Tax nation</span>
+          <select id="nation">
+            <option value="ruk">England, Wales &amp; NI</option>
+            <option value="scotland">Scotland</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-text="umbrellaMarginLabel">Umbrella margin (£/week)</span>
+          <input id="umbrellaMargin" type="number" inputmode="decimal" min="0" max="500" step="1" value="25">
+        </label>
+
+        <label class="field">
+          <span data-text="ltdExpensesLabel">Ltd costs &amp; accountancy (£/yr)</span>
+          <input id="ltdExpenses" type="number" inputmode="decimal" min="0" max="200000" step="100" value="1800">
+        </label>
+
+        <label class="field">
+          <span data-text="directorSalaryLabel">Director salary</span>
+          <select id="directorSalary">
+            <option value="12570">£12,570 (Optimal PA)</option>
+            <option value="5000">£5,000 (Zero Employer NI)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-text="dividendCapLabel">Dividend extraction</span>
+          <select id="dividendCap">
+            <option value="all">Extract all after-tax profit</option>
+            <option value="basic">Cap income at £50,270</option>
+            <option value="100k">Cap income at £100,000</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="check-row">
+        <input id="applyLevy" type="checkbox" checked>
+        <span data-text="levyLabel">Include 0.5% Apprenticeship Levy (typical large umbrella)</span>
+      </label>
+
+      <label class="check-row">
+        <input id="employmentAllowance" type="checkbox">
+        <span data-text="eaLabel">Claim Employment Allowance on Ltd salary (2+ employees only)</span>
+      </label>
+
+      <button id="copyLink" type="button" class="secondary-btn full-width" data-text="copyLinkBtn">Copy shareable link with settings</button>
+    </section>
+
+    <section class="dialog-section" aria-labelledby="guideHeading">
+      <h3 id="guideHeading" data-text="guideHeading">How it works</h3>
+      <p data-text="guideInside"></p>
+      <p data-text="guideOutside"></p>
+      <p data-text="guideDisclaimer"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="uk-ir35-rate.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-ir35-rate&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
