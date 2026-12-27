@@ -50,3 +50,5 @@ node tools/preview.mjs
   - 無頭 Edge（`1280×800` 與 `390×844`）：0 溢位、0 裁切、0 遮擋、手機首屏完整呈現試算與操作鍵、Reset Undo 與 `localStorage` 重整還原、`file:///.../offline.html` 離線互動 0 錯誤
   - `node tools/smoke.mjs --url https://peterkuo.github.io/uk-ir35-rate/`：PASS（`v001`, 200 OK）
 - 待實機項目：iPhone Safari / Android Chrome 實機加入主畫面與離線重開確認；Beta 轉正式版前依 `PERSONA-QA.md` 執行 5 角色黑盒驗貨。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。

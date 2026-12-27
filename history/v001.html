@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare Inside IR35 (Umbrella) vs Outside IR35 (Limited Company) true take-home day rates for UK contractors in 2026/27 — 100% offline, zero lead-gen.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UK IR35 Rate — Inside vs Outside Take-Home Calc">
+  <meta property="og:description" content="Compare Inside IR35 (Umbrella) vs Outside IR35 (Ltd salary + dividends) true take-home day rates for UK contractors. 100% local, offline, zero accountant lead-gen.">
+  <title>UK IR35 Rate</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --soft: #59655c;
+  --accent: #345747;
+  --accent-soft: #e6ede8;
+  --line: #dfdfd5;
+  --line-strong: #c9c8bc;
+  --bar-tax: #7b8a80;
+  --bar-emp: #cbc6b8;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.title-wrap strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.version-line {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.version-line .byline {
+  opacity: 0.85;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius);
+  touch-action: manipulation;
+}
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: 44px;
+  border: 0;
+  background: #e5e5dc;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+button:active { filter: brightness(.92) }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px }
+
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.context-text {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--soft);
+}
+.link-btn {
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.inputs-card, .result-card, .gap-card, .breakdown-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.inputs-card {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .inputs-card {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+.input-group {
+  display: grid;
+  gap: 6px;
+}
+.input-group label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.stepper-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.step-btn {
+  min-height: 46px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: #eae9e0;
+}
+.currency-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.currency-prefix {
+  position: absolute;
+  left: 12px;
+  color: var(--soft);
+  font-weight: 600;
+  pointer-events: none;
+}
+input[type="number"] {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 1.12rem;
+}
+#dayRate {
+  padding-left: 26px;
+  text-align: right;
+}
+#workingDays {
+  text-align: right;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.preset-btn {
+  min-height: 40px;
+  padding: 6px 4px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  background: #efeee6;
+  border: 1px solid transparent;
+}
+.preset-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .preset-btn { min-height: 44px; }
+}
+
+.days-row {
+  display: grid;
+  gap: 6px;
+}
+.weeks-hint {
+  font-size: 0.86rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.result-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.result-card.winner {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+.card-kicker {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.card-tag {
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+.hero-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+}
+.hero-rate {
+  font-size: clamp(1.5rem, 5.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.result-card.winner .hero-rate {
+  color: var(--accent);
+}
+.per-day {
+  font-size: 0.86rem;
+  color: var(--soft);
+}
+.card-sub {
+  font-size: 0.8rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.retained-note {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bar-track {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line);
+  margin-top: 2px;
+}
+.bar-net { background: var(--accent); transition: width .2s ease }
+.bar-tax { background: var(--bar-tax); transition: width .2s ease }
+.bar-emp { background: var(--bar-emp); transition: width .2s ease }
+
+.gap-card {
+  display: grid;
+  gap: 3px;
+  background: var(--accent-soft);
+  border-color: #c5d4ca;
+}
+.gap-headline {
+  font-weight: 700;
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.gap-sub {
+  font-size: 0.88rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+}
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  min-height: 48px;
+}
+.secondary-btn {
+  background: #e5e5dc;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 48px;
+}
+.full-width {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.breakdown-card {
+  display: grid;
+  gap: 10px;
+}
+.breakdown-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.breakdown-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.legend {
+  display: flex;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-net { background: var(--accent) }
+.dot-tax { background: var(--bar-tax) }
+.dot-emp { background: var(--bar-emp) }
+
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+th:first-child, td:first-child {
+  text-align: left;
+  color: var(--ink);
+}
+th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+tr.row-total td {
+  font-weight: 700;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 0;
+  padding-top: 9px;
+}
+
+.disclaimer {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+dialog {
+  color: inherit;
+  width: min(94vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+.dialog-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+h2 { margin: 0 }
+h3 { margin: 1.1rem 0 .35rem; font-size: 1rem }
+p { margin: .25rem 0 .65rem }
+.dialog-section {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (min-width: 520px) {
+  .settings-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.86rem;
+}
+.field span {
+  color: var(--soft);
+  font-weight: 600;
+}
+.field select, .field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-align: left;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: .9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update {
+  max-width: 100%;
+  margin-top: 1rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #e5e5dc;
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: .92rem;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line, #d3d3c9);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .92rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line, #d3d3c9);
+  flex-wrap: wrap;
+}
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: .85rem;
+  color: var(--soft, inherit);
+}
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--line, #e5e5dc);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .9rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast.interactive { pointer-events: auto }
+#toast:popover-open, #toast.show { opacity: 1 }
+.toast-undo {
+  min-height: 36px;
+  min-width: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f5f3ec;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-wrap">
+        <strong dir="ltr">UK IR35 Rate</strong>
+        <small id="version" class="version-line" dir="ltr"></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; tax settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="context-bar">
+      <p id="contextSummary" class="context-text"></p>
+      <button id="openSettings" type="button" class="link-btn" data-text="taxSettings">Tax settings</button>
+    </div>
+
+    <section class="inputs-card" aria-label="Contract inputs">
+      <div class="input-group">
+        <label for="dayRate" data-text="dayRateLabel">Contract day rate (£)</label>
+        <div class="stepper-row">
+          <button id="rateDown" type="button" class="step-btn" aria-label="Decrease day rate by £25">−£25</button>
+          <div class="currency-wrap">
+            <span class="currency-prefix" aria-hidden="true">£</span>
+            <input id="dayRate" type="number" inputmode="decimal" min="50" max="10000" step="5" value="550">
+          </div>
+          <button id="rateUp" type="button" class="step-btn" aria-label="Increase day rate by £25">+£25</button>
+        </div>
+        <div id="ratePresets" class="preset-row" role="group" aria-label="Quick day rates">
+          <button type="button" class="preset-btn" data-rate="400">£400</button>
+          <button type="button" class="preset-btn" data-rate="500">£500</button>
+          <button type="button" class="preset-btn" data-rate="650">£650</button>
+          <button type="button" class="preset-btn" data-rate="800">£800</button>
+        </div>
+      </div>
+
+      <div class="input-group days-group">
+        <label for="workingDays" data-text="workingDaysLabel">Working days / year</label>
+        <div class="days-row">
+          <input id="workingDays" type="number" inputmode="numeric" min="1" max="365" step="1" value="220">
+          <span id="weeksHint" class="weeks-hint">44 wks · £121,000 gross</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-grid" aria-label="Take-home comparison">
+      <article id="insideCard" class="result-card">
+        <div class="card-head">
+          <span class="card-kicker" data-text="insideTitle">Inside IR35</span>
+          <span class="card-tag" data-text="insideTag">Umbrella PAYE</span>
+        </div>
+        <div class="hero-row" dir="ltr">
+          <output id="insideDaily" class="hero-rate">£319</output>
+          <span class="per-day" data-text="perDay">/day</span>
+        </div>
+        <div id="insideSub" class="card-sub" dir="ltr">£70,252/yr · £5,854/mo · 58.1%</div>
+        <div class="bar-track" aria-hidden="true">
+          <span id="insideBarNet" class="bar-net"></span>
+          <span id="insideBarTax" class="bar-tax"></span>
+          <span id="insideBarEmp" class="bar-emp"></span>
+        </div>
+      </article>
+
+      <article id="outsideCard" class="result-card">
+        <div class="card-head">
+          <span class="card-kicker" data-text="outsideTitle">Outside IR35</span>
+          <span class="card-tag" data-text="outsideTag">Ltd Company</span>
+        </div>
+        <div class="hero-row" dir="ltr">
+          <output id="outsideDaily" class="hero-rate">£338</output>
+          <span class="per-day" data-text="perDay">/day</span>
+        </div>
+        <div id="outsideSub" class="card-sub" dir="ltr">£74,277/yr · £6,190/mo · 61.4%</div>
+        <div id="outsideRetained" class="retained-note" hidden></div>
+        <div class="bar-track" aria-hidden="true">
+          <span id="outsideBarNet" class="bar-net"></span>
+          <span id="outsideBarTax" class="bar-tax"></span>
+          <span id="outsideBarEmp" class="bar-emp"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="gap-card" aria-live="polite">
+      <div id="gapHeadline" class="gap-headline"></div>
+      <div id="equivHeadline" class="gap-sub"></div>
+    </section>
+
+    <div class="action-row">
+      <button id="share" type="button" class="primary-btn" data-text="shareSummary">Share summary</button>
+      <button id="reset" type="button" class="secondary-btn" data-text="clear">Reset defaults</button>
+    </div>
+
+    <section class="breakdown-card" aria-label="Annual breakdown">
+      <div class="breakdown-head">
+        <h2 data-text="breakdownTitle">Annual breakdown</h2>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot dot-net"></i>Net</span>
+          <span><i class="dot dot-tax"></i>Tax</span>
+          <span><i class="dot dot-emp"></i>Employer / costs</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-text="colItem">Item</th>
+              <th scope="col" data-text="insideTitle">Inside IR35</th>
+              <th scope="col" data-text="outsideTitle">Outside IR35</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+      <p class="disclaimer" data-text="resultsDisclaimer"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; tax settings</h2>
+      <button id="close" type="button" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-section" aria-labelledby="settingsHeading">
+      <h3 id="settingsHeading" data-text="settingsHeading">Tax &amp; company assumptions</h3>
+      <div class="settings-grid">
+        <label class="field">
+          <span data-text="taxYearLabel">UK tax year</span>
+          <select id="taxYear">
+            <option value="2026-27">2026/27 (Current)</option>
+            <option value="2025-26">2025/26 (Prior)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-text="nationLabel">Tax nation</span>
+          <select id="nation">
+            <option value="ruk">England, Wales &amp; NI</option>
+            <option value="scotland">Scotland</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-text="umbrellaMarginLabel">Umbrella margin (£/week)</span>
+          <input id="umbrellaMargin" type="number" inputmode="decimal" min="0" max="500" step="1" value="25">
+        </label>
+
+        <label class="field">
+          <span data-text="ltdExpensesLabel">Ltd costs &amp; accountancy (£/yr)</span>
+          <input id="ltdExpenses" type="number" inputmode="decimal" min="0" max="200000" step="100" value="1800">
+        </label>
+
+        <label class="field">
+          <span data-text="directorSalaryLabel">Director salary</span>
+          <select id="directorSalary">
+            <option value="12570">£12,570 (Optimal PA)</option>
+            <option value="5000">£5,000 (Zero Employer NI)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-text="dividendCapLabel">Dividend extraction</span>
+          <select id="dividendCap">
+            <option value="all">Extract all after-tax profit</option>
+            <option value="basic">Cap income at £50,270</option>
+            <option value="100k">Cap income at £100,000</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="check-row">
+        <input id="applyLevy" type="checkbox" checked>
+        <span data-text="levyLabel">Include 0.5% Apprenticeship Levy (typical large umbrella)</span>
+      </label>
+
+      <label class="check-row">
+        <input id="employmentAllowance" type="checkbox">
+        <span data-text="eaLabel">Claim Employment Allowance on Ltd salary (2+ employees only)</span>
+      </label>
+
+      <button id="copyLink" type="button" class="secondary-btn full-width" data-text="copyLinkBtn">Copy shareable link with settings</button>
+    </section>
+
+    <section class="dialog-section" aria-labelledby="guideHeading">
+      <h3 id="guideHeading" data-text="guideHeading">How it works</h3>
+      <p data-text="guideInside"></p>
+      <p data-text="guideOutside"></p>
+      <p data-text="guideDisclaimer"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-ir35-rate&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English (UK)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "help": "Help & tax settings",
+    "close": "Close",
+    "taxSettings": "Tax settings",
+    "dayRateLabel": "Contract day rate (£)",
+    "workingDaysLabel": "Working days / year",
+    "insideTitle": "Inside IR35",
+    "insideTag": "Umbrella PAYE",
+    "outsideTitle": "Outside IR35",
+    "outsideTag": "Ltd Company",
+    "perDay": "/day",
+    "shareSummary": "Share summary",
+    "clear": "Reset defaults",
+    "breakdownTitle": "Annual breakdown",
+    "colItem": "Item",
+    "settingsHeading": "Tax & company assumptions",
+    "taxYearLabel": "UK tax year",
+    "nationLabel": "Tax nation",
+    "umbrellaMarginLabel": "Umbrella margin (£/week)",
+    "ltdExpensesLabel": "Ltd costs & accountancy (£/yr)",
+    "directorSalaryLabel": "Director salary",
+    "dividendCapLabel": "Dividend extraction",
+    "levyLabel": "Include 0.5% Apprenticeship Levy (typical large umbrella)",
+    "eaLabel": "Claim Employment Allowance on Ltd salary (2+ employees only)",
+    "copyLinkBtn": "Copy shareable link with settings",
+    "guideHeading": "How it works",
+    "guideInside": "Inside IR35 (Umbrella): The assignment rate pays employer costs first. Your umbrella margin, 15% Employer NI above £5,000, and optional 0.5% Apprenticeship Levy are deducted from the contract rate before your taxable PAYE salary. Rolled-up holiday pay (12.07%) is neutral across total annual pay.",
+    "guideOutside": "Outside IR35 (Limited Company): Business expenses, director salary, and any 15% Employer NI on salary are deducted before Corporation Tax (19% up to £50k profit, 25% above £250k, with Marginal Relief in between). Remaining profits are taxed as dividends (£500 allowance, then 10.75% / 35.75% / 39.35% in 2026/27; 8.75% / 33.75% / 39.35% in 2025/26).",
+    "guideDisclaimer": "Local estimate only — not formal legal, accounting, or tax advice. Verify your tax code, student loans, pension contributions, and IR35 status determination with a qualified UK accountant or HMRC guidance.",
+    "resultsDisclaimer": "Local estimate only — not formal legal or tax advice. Based on HMRC 2026/27 (or 2025/26) UK Income Tax, Class 1 NI (15% Employer NI above £5,000), Dividend Tax, and Corporation Tax rates. GB only.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "otherApps": "View other apps by TaiOne ↗",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function detectLanguage() {
+  return 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const TAX_YEARS = {
+  '2026-27': {
+    label: '2026/27',
+    personalAllowance: 12570,
+    taperStart: 100000,
+    basicBandWidth: 37700,
+    additionalThreshold: 125140,
+    niPrimaryThreshold: 12570,
+    niUpperLimit: 50270,
+    niEmployeeMain: 0.08,
+    niEmployeeUpper: 0.02,
+    niSecondaryThreshold: 5000,
+    niEmployerRate: 0.15,
+    apprenticeshipLevyRate: 0.005,
+    dividendAllowance: 500,
+    dividendRates: { basic: 0.1075, higher: 0.3575, additional: 0.3935 },
+    corpSmallRate: 0.19,
+    corpSmallLimit: 50000,
+    corpMainRate: 0.25,
+    corpMainLimit: 250000,
+    corpMarginalFraction: 3 / 200,
+    rukBands: [
+      { limit: 37700, rate: 0.20 },
+      { limit: 125140, rate: 0.40 },
+      { limit: Infinity, rate: 0.45 }
+    ],
+    scotlandBands: [
+      { limit: 3967, rate: 0.19 },
+      { limit: 16956, rate: 0.20 },
+      { limit: 31092, rate: 0.21 },
+      { limit: 62430, rate: 0.42 },
+      { limit: 125140, rate: 0.45 },
+      { limit: Infinity, rate: 0.48 }
+    ]
+  },
+  '2025-26': {
+    label: '2025/26',
+    personalAllowance: 12570,
+    taperStart: 100000,
+    basicBandWidth: 37700,
+    additionalThreshold: 125140,
+    niPrimaryThreshold: 12570,
+    niUpperLimit: 50270,
+    niEmployeeMain: 0.08,
+    niEmployeeUpper: 0.02,
+    niSecondaryThreshold: 5000,
+    niEmployerRate: 0.15,
+    apprenticeshipLevyRate: 0.005,
+    dividendAllowance: 500,
+    dividendRates: { basic: 0.0875, higher: 0.3375, additional: 0.3935 },
+    corpSmallRate: 0.19,
+    corpSmallLimit: 50000,
+    corpMainRate: 0.25,
+    corpMainLimit: 250000,
+    corpMarginalFraction: 3 / 200,
+    rukBands: [
+      { limit: 37700, rate: 0.20 },
+      { limit: 125140, rate: 0.40 },
+      { limit: Infinity, rate: 0.45 }
+    ],
+    scotlandBands: [
+      { limit: 2827, rate: 0.19 },
+      { limit: 14921, rate: 0.20 },
+      { limit: 31092, rate: 0.21 },
+      { limit: 62430, rate: 0.42 },
+      { limit: 125140, rate: 0.45 },
+      { limit: Infinity, rate: 0.48 }
+    ]
+  }
+};
+
+const DEFAULT_PARAMS = {
+  dayRate: 550,
+  workingDays: 220,
+  taxYear: '2026-27',
+  nation: 'ruk',
+  umbrellaMarginWeekly: 25,
+  applyLevy: true,
+  ltdExpensesAnnual: 1800,
+  directorSalary: 12570,
+  employmentAllowance: false,
+  dividendCap: 'all'
+};
+
+function clampNumber(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeParams(raw = {}) {
+  return {
+    dayRate: clampNumber(raw.dayRate, 50, 10000, DEFAULT_PARAMS.dayRate),
+    workingDays: Math.round(clampNumber(raw.workingDays, 1, 365, DEFAULT_PARAMS.workingDays)),
+    taxYear: Object.hasOwn(TAX_YEARS, raw.taxYear) ? raw.taxYear : DEFAULT_PARAMS.taxYear,
+    nation: raw.nation === 'scotland' ? 'scotland' : 'ruk',
+    umbrellaMarginWeekly: clampNumber(raw.umbrellaMarginWeekly, 0, 500, DEFAULT_PARAMS.umbrellaMarginWeekly),
+    applyLevy: raw.applyLevy === undefined ? DEFAULT_PARAMS.applyLevy : Boolean(raw.applyLevy),
+    ltdExpensesAnnual: clampNumber(raw.ltdExpensesAnnual, 0, 200000, DEFAULT_PARAMS.ltdExpensesAnnual),
+    directorSalary: Number(raw.directorSalary) === 5000 ? 5000 : 12570,
+    employmentAllowance: Boolean(raw.employmentAllowance),
+    dividendCap: ['all', 'basic', '100k'].includes(raw.dividendCap) ? raw.dividendCap : 'all'
+  };
+}
+
+function computePersonalAllowance(totalIncome, rules) {
+  if (totalIncome <= rules.taperStart) return rules.personalAllowance;
+  const reduction = (totalIncome - rules.taperStart) / 2;
+  return Math.max(0, rules.personalAllowance - reduction);
+}
+
+function computeNonDividendTax(taxableIncome, bands) {
+  if (taxableIncome <= 0) return 0;
+  let tax = 0;
+  let prev = 0;
+  for (const band of bands) {
+    if (taxableIncome <= prev) break;
+    const slice = Math.min(taxableIncome, band.limit) - prev;
+    if (slice > 0) tax += slice * band.rate;
+    prev = band.limit;
+  }
+  return tax;
+}
+
+function computeEmployeeNi(salary, rules) {
+  if (salary <= rules.niPrimaryThreshold) return 0;
+  const mainSlice = Math.min(salary, rules.niUpperLimit) - rules.niPrimaryThreshold;
+  const upperSlice = Math.max(0, salary - rules.niUpperLimit);
+  return mainSlice * rules.niEmployeeMain + upperSlice * rules.niEmployeeUpper;
+}
+
+function computeDividendTax(nonDividendTaxable, dividendTaxable, rules) {
+  if (dividendTaxable <= 0) return 0;
+  let allowanceLeft = rules.dividendAllowance;
+  let tax = 0;
+  const divBands = [
+    { limit: rules.basicBandWidth, rate: rules.dividendRates.basic },
+    { limit: rules.additionalThreshold, rate: rules.dividendRates.higher },
+    { limit: Infinity, rate: rules.dividendRates.additional }
+  ];
+  let cursor = nonDividendTaxable;
+  const end = nonDividendTaxable + dividendTaxable;
+  for (const band of divBands) {
+    if (cursor >= end) break;
+    if (cursor >= band.limit) continue;
+    const slice = Math.min(end, band.limit) - cursor;
+    const taxFree = Math.min(slice, allowanceLeft);
+    allowanceLeft -= taxFree;
+    tax += (slice - taxFree) * band.rate;
+    cursor += slice;
+  }
+  return tax;
+}
+
+function computeCorporationTax(profit, rules) {
+  if (profit <= 0) return 0;
+  if (profit <= rules.corpSmallLimit) return profit * rules.corpSmallRate;
+  if (profit >= rules.corpMainLimit) return profit * rules.corpMainRate;
+  const mainTax = profit * rules.corpMainRate;
+  const relief = (rules.corpMainLimit - profit) * rules.corpMarginalFraction;
+  return Math.max(0, mainTax - relief);
+}
+
+function calculateInside(rawParams) {
+  const p = normalizeParams(rawParams);
+  const rules = TAX_YEARS[p.taxYear];
+  const grossBilling = p.dayRate * p.workingDays;
+  const weeks = p.workingDays / 5;
+  const umbrellaMargin = Math.min(grossBilling, p.umbrellaMarginWeekly * weeks);
+  const availableFund = Math.max(0, grossBilling - umbrellaMargin);
+  const levyRate = p.applyLevy ? rules.apprenticeshipLevyRate : 0;
+  const threshold = rules.niSecondaryThreshold;
+  const thresholdFund = threshold * (1 + levyRate);
+  const grossSalary = availableFund <= thresholdFund
+    ? availableFund / (1 + levyRate)
+    : (availableFund + rules.niEmployerRate * threshold) / (1 + rules.niEmployerRate + levyRate);
+  const employerNi = Math.max(0, grossSalary - threshold) * rules.niEmployerRate;
+  const apprenticeshipLevy = grossSalary * levyRate;
+  const personalAllowance = computePersonalAllowance(grossSalary, rules);
+  const taxableSalary = Math.max(0, grossSalary - personalAllowance);
+  const bands = p.nation === 'scotland' ? rules.scotlandBands : rules.rukBands;
+  const incomeTax = computeNonDividendTax(taxableSalary, bands);
+  const employeeNi = computeEmployeeNi(grossSalary, rules);
+  const netTakeHome = Math.max(0, grossSalary - incomeTax - employeeNi);
+  return {
+    grossBilling,
+    umbrellaMargin,
+    employerNi,
+    apprenticeshipLevy,
+    employerCosts: employerNi + apprenticeshipLevy,
+    grossSalary,
+    personalAllowance,
+    incomeTax,
+    employeeNi,
+    personalTaxes: incomeTax + employeeNi,
+    netTakeHome,
+    netDaily: netTakeHome / p.workingDays,
+    netMonthly: netTakeHome / 12,
+    retentionPct: grossBilling > 0 ? (netTakeHome / grossBilling) * 100 : 0
+  };
+}
+
+function calculateOutside(rawParams) {
+  const p = normalizeParams(rawParams);
+  const rules = TAX_YEARS[p.taxYear];
+  const grossBilling = p.dayRate * p.workingDays;
+  const expenses = Math.min(grossBilling, p.ltdExpensesAnnual);
+  const postExpense = Math.max(0, grossBilling - expenses);
+
+  let directorSalary = Math.min(postExpense, p.directorSalary);
+  let employerNiSalary = p.employmentAllowance
+    ? 0
+    : Math.max(0, directorSalary - rules.niSecondaryThreshold) * rules.niEmployerRate;
+
+  // Ensure salary + employer NI never exceed available post-expense company revenue.
+  if (directorSalary + employerNiSalary > postExpense) {
+    if (p.employmentAllowance || postExpense <= rules.niSecondaryThreshold) {
+      directorSalary = postExpense;
+      employerNiSalary = 0;
+    } else {
+      directorSalary = (postExpense + rules.niEmployerRate * rules.niSecondaryThreshold) / (1 + rules.niEmployerRate);
+      employerNiSalary = Math.max(0, directorSalary - rules.niSecondaryThreshold) * rules.niEmployerRate;
+    }
+  }
+
+  const companyProfit = Math.max(0, postExpense - directorSalary - employerNiSalary);
+  const corpTax = computeCorporationTax(companyProfit, rules);
+  const distributableProfit = Math.max(0, companyProfit - corpTax);
+
+  let dividendsDrawn = distributableProfit;
+  if (p.dividendCap === 'basic') {
+    dividendsDrawn = Math.min(distributableProfit, Math.max(0, rules.niUpperLimit - directorSalary));
+  } else if (p.dividendCap === '100k') {
+    dividendsDrawn = Math.min(distributableProfit, Math.max(0, rules.taperStart - directorSalary));
+  }
+  const retainedProfit = Math.max(0, distributableProfit - dividendsDrawn);
+
+  const totalPersonalIncome = directorSalary + dividendsDrawn;
+  const personalAllowance = computePersonalAllowance(totalPersonalIncome, rules);
+  const nonDividendTaxable = Math.max(0, directorSalary - personalAllowance);
+  const unusedAllowance = Math.max(0, personalAllowance - directorSalary);
+  const dividendTaxable = Math.max(0, dividendsDrawn - unusedAllowance);
+
+  const bands = p.nation === 'scotland' ? rules.scotlandBands : rules.rukBands;
+  const incomeTaxSalary = computeNonDividendTax(nonDividendTaxable, bands);
+  const employeeNiSalary = computeEmployeeNi(directorSalary, rules);
+  const dividendTax = computeDividendTax(nonDividendTaxable, dividendTaxable, rules);
+  const totalPersonalTax = incomeTaxSalary + employeeNiSalary + dividendTax;
+  const netTakeHome = Math.max(0, totalPersonalIncome - totalPersonalTax);
+
+  return {
+    grossBilling,
+    expenses,
+    directorSalary,
+    employerNiSalary,
+    companyProfit,
+    corpTax,
+    corpTaxRatePct: companyProfit > 0 ? (corpTax / companyProfit) * 100 : 0,
+    distributableProfit,
+    dividendsDrawn,
+    retainedProfit,
+    totalPersonalIncome,
+    personalAllowance,
+    incomeTaxSalary,
+    employeeNiSalary,
+    dividendTax,
+    totalPersonalTax,
+    netTakeHome,
+    netDaily: netTakeHome / p.workingDays,
+    netMonthly: netTakeHome / 12,
+    retentionPct: grossBilling > 0 ? (netTakeHome / grossBilling) * 100 : 0
+  };
+}
+
+function solveEquivalentInsideRate(targetNetTakeHome, rawParams) {
+  if (targetNetTakeHome <= 0) return 0;
+  const p = normalizeParams(rawParams);
+  let lo = 0;
+  let hi = Math.max(5000, p.dayRate * 3);
+  while (calculateInside({ ...p, dayRate: hi }).netTakeHome < targetNetTakeHome && hi < 50000) {
+    hi *= 2;
+  }
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    const net = calculateInside({ ...p, dayRate: mid }).netTakeHome;
+    if (net < targetNetTakeHome) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function calculateComparison(rawParams) {
+  const params = normalizeParams(rawParams);
+  const inside = calculateInside(params);
+  const outside = calculateOutside(params);
+  const diffAnnual = outside.netTakeHome - inside.netTakeHome;
+  const diffDaily = outside.netDaily - inside.netDaily;
+  const betterMode = Math.abs(diffAnnual) < 1 ? 'equal' : diffAnnual > 0 ? 'outside' : 'inside';
+  const equivalentInsideDayRate = solveEquivalentInsideRate(outside.netTakeHome, params);
+  return {
+    params,
+    inside,
+    outside,
+    diffAnnual,
+    diffDaily,
+    betterMode,
+    equivalentInsideDayRate,
+    equivalentInsideAnnual: equivalentInsideDayRate * params.workingDays
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_YEARS,
+    DEFAULT_PARAMS,
+    normalizeParams,
+    calculateInside,
+    calculateOutside,
+    solveEquivalentInsideRate,
+    calculateComparison
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_KEY = 'uk-ir35-rate.state.v1';
+const SCHEMA_VERSION = 1;
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function showToast(message, durationMs = 1800, undoHandler = null) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.replaceChildren();
+  toast.classList.remove('interactive');
+  const textNode = document.createElement('span');
+  textNode.textContent = String(message ?? '');
+  toast.append(textNode);
+  if (typeof undoHandler === 'function') {
+    toast.classList.add('interactive');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = 'Undo';
+    btn.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      undoHandler();
+    };
+    toast.append(btn);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  toast.classList.remove('show', 'interactive');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+window.addEventListener('error', () => {
+  showToast('Something went wrong. Tap Reset defaults if needed.', 3500);
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('An unexpected action failed safely.', 3000);
+});
+
+function renderHeaderVersion() {
+  const node = el('version');
+  if (!node) return;
+  node.replaceChildren();
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  const verText = document.createTextNode(rel + ' · Beta ');
+  const by = document.createElement('span');
+  by.className = 'byline';
+  by.textContent = 'by TaiOne';
+  node.append(verText, by);
+}
+
+function applyLocale() {
+  const t = messages.en;
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  for (const id of ['help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    const params = new URLSearchParams({ app: 'uk-ir35-rate', v: ver, lang: 'en' });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+}
+
+function loadState() {
+  let base = { ...DEFAULT_PARAMS };
+  try {
+    const raw = localStorage.getItem('archive:uk-ir35-rate:v001:' + STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === SCHEMA_VERSION && parsed.params) {
+        base = normalizeParams(parsed.params);
+      }
+    }
+  } catch {}
+  return applyHashParams(base);
+}
+
+function applyHashParams(base) {
+  const hash = (location.hash || '').replace(/^#/, '');
+  if (!hash) return base;
+  const sp = new URLSearchParams(hash);
+  const next = { ...base };
+  if (sp.has('rate')) next.dayRate = sp.get('rate');
+  if (sp.has('days')) next.workingDays = sp.get('days');
+  if (sp.has('year')) next.taxYear = sp.get('year');
+  if (sp.has('nation')) next.nation = sp.get('nation');
+  if (sp.has('margin')) next.umbrellaMarginWeekly = sp.get('margin');
+  if (sp.has('levy')) next.applyLevy = sp.get('levy') !== '0';
+  if (sp.has('exp')) next.ltdExpensesAnnual = sp.get('exp');
+  if (sp.has('sal')) next.directorSalary = sp.get('sal');
+  if (sp.has('ea')) next.employmentAllowance = sp.get('ea') === '1';
+  if (sp.has('cap')) next.dividendCap = sp.get('cap');
+  return normalizeParams(next);
+}
+
+function saveState(params) {
+  try {
+    localStorage.setItem('archive:uk-ir35-rate:v001:' + STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, params }));
+  } catch {}
+}
+
+function buildShareHash(p) {
+  const sp = new URLSearchParams();
+  sp.set('rate', String(p.dayRate));
+  sp.set('days', String(p.workingDays));
+  if (p.taxYear !== DEFAULT_PARAMS.taxYear) sp.set('year', p.taxYear);
+  if (p.nation !== DEFAULT_PARAMS.nation) sp.set('nation', p.nation);
+  if (p.umbrellaMarginWeekly !== DEFAULT_PARAMS.umbrellaMarginWeekly) sp.set('margin', String(p.umbrellaMarginWeekly));
+  if (p.applyLevy !== DEFAULT_PARAMS.applyLevy) sp.set('levy', p.applyLevy ? '1' : '0');
+  if (p.ltdExpensesAnnual !== DEFAULT_PARAMS.ltdExpensesAnnual) sp.set('exp', String(p.ltdExpensesAnnual));
+  if (p.directorSalary !== DEFAULT_PARAMS.directorSalary) sp.set('sal', String(p.directorSalary));
+  if (p.employmentAllowance !== DEFAULT_PARAMS.employmentAllowance) sp.set('ea', p.employmentAllowance ? '1' : '0');
+  if (p.dividendCap !== DEFAULT_PARAMS.dividendCap) sp.set('cap', p.dividendCap);
+  return '#' + sp.toString();
+}
+
+const gbp0 = n => '£' + Math.round(n).toLocaleString('en-GB');
+const gbp2 = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct1 = n => n.toFixed(1) + '%';
+
+let state = loadState();
+let lastResult = null;
+
+function syncInputsFromState() {
+  el('dayRate').value = String(state.dayRate);
+  el('workingDays').value = String(state.workingDays);
+  el('taxYear').value = state.taxYear;
+  el('nation').value = state.nation;
+  el('umbrellaMargin').value = String(state.umbrellaMarginWeekly);
+  el('applyLevy').checked = state.applyLevy;
+  el('ltdExpenses').value = String(state.ltdExpensesAnnual);
+  el('directorSalary').value = String(state.directorSalary);
+  el('employmentAllowance').checked = state.employmentAllowance;
+  el('dividendCap').value = state.dividendCap;
+}
+
+function renderBreakdown(res) {
+  const { inside, outside } = res;
+  const rows = [
+    ['Gross contract billing', gbp0(inside.grossBilling), gbp0(outside.grossBilling), false],
+    ['Umbrella margin / Ltd costs', '−' + gbp0(inside.umbrellaMargin), '−' + gbp0(outside.expenses), false],
+    ['Employer NI & Apprenticeship Levy', '−' + gbp0(inside.employerCosts), '−' + gbp0(outside.employerNiSalary), false],
+    ['Corporation Tax', '—', '−' + gbp0(outside.corpTax), false],
+    ['Personal gross (salary + dividends)', gbp0(inside.grossSalary), gbp0(outside.totalPersonalIncome), false],
+    ['Income Tax / Dividend Tax', '−' + gbp0(inside.incomeTax), '−' + gbp0(outside.incomeTaxSalary + outside.dividendTax), false],
+    ['Employee NI', '−' + gbp0(inside.employeeNi), '−' + gbp0(outside.employeeNiSalary), false],
+    ['Net take-home (annual)', gbp0(inside.netTakeHome), gbp0(outside.netTakeHome), true],
+    ['Net take-home (per day)', gbp2(inside.netDaily), gbp2(outside.netDaily), true]
+  ];
+  const tbody = el('breakdownBody');
+  tbody.replaceChildren();
+  for (const [label, inVal, outVal, isTotal] of rows) {
+    const tr = document.createElement('tr');
+    if (isTotal) tr.className = 'row-total';
+    const tdLabel = document.createElement('td');
+    tdLabel.textContent = label;
+    const tdIn = document.createElement('td');
+    tdIn.textContent = inVal;
+    const tdOut = document.createElement('td');
+    tdOut.textContent = outVal;
+    tr.append(tdLabel, tdIn, tdOut);
+    tbody.append(tr);
+  }
+}
+
+function setBars(prefix, net, tax, emp, gross) {
+  const safeGross = gross > 0 ? gross : 1;
+  const n = Math.max(0, Math.min(100, (net / safeGross) * 100));
+  const t = Math.max(0, Math.min(100 - n, (tax / safeGross) * 100));
+  const e = Math.max(0, 100 - n - t);
+  el(prefix + 'BarNet').style.width = n.toFixed(1) + '%';
+  el(prefix + 'BarTax').style.width = t.toFixed(1) + '%';
+  el(prefix + 'BarEmp').style.width = e.toFixed(1) + '%';
+}
+
+function render() {
+  const res = calculateComparison(state);
+  lastResult = res;
+  const { params, inside, outside } = res;
+  const nationLabel = params.nation === 'scotland' ? 'Scotland' : 'England, Wales & NI';
+  const yearLabel = TAX_YEARS[params.taxYear].label;
+
+  el('contextSummary').textContent = `GB · ${yearLabel} · ${nationLabel} · ${gbp0(params.umbrellaMarginWeekly)}/wk umbrella`;
+  const weeks = (params.workingDays / 5).toFixed(params.workingDays % 5 === 0 ? 0 : 1);
+  el('weeksHint').textContent = `${weeks} wks · ${gbp0(inside.grossBilling)} gross`;
+
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    btn.classList.toggle('active', Number(btn.dataset.rate) === params.dayRate);
+  }
+
+  el('insideDaily').textContent = gbp0(inside.netDaily);
+  el('insideSub').textContent = `${gbp0(inside.netTakeHome)}/yr · ${gbp0(inside.netMonthly)}/mo · ${pct1(inside.retentionPct)}`;
+  setBars('inside', inside.netTakeHome, inside.personalTaxes, inside.umbrellaMargin + inside.employerCosts, inside.grossBilling);
+
+  el('outsideDaily').textContent = gbp0(outside.netDaily);
+  el('outsideSub').textContent = `${gbp0(outside.netTakeHome)}/yr · ${gbp0(outside.netMonthly)}/mo · ${pct1(outside.retentionPct)}`;
+  const retainedEl = el('outsideRetained');
+  if (outside.retainedProfit > 1) {
+    retainedEl.hidden = false;
+    retainedEl.textContent = `+ ${gbp0(outside.retainedProfit)} retained in Ltd`;
+  } else {
+    retainedEl.hidden = true;
+    retainedEl.textContent = '';
+  }
+  const outsideOtherCosts = outside.expenses + outside.employerNiSalary + outside.retainedProfit;
+  const outsideTaxes = outside.corpTax + outside.totalPersonalTax;
+  setBars('outside', outside.netTakeHome, outsideTaxes, outsideOtherCosts, outside.grossBilling);
+
+  el('insideCard').classList.toggle('winner', res.betterMode === 'inside');
+  el('outsideCard').classList.toggle('winner', res.betterMode === 'outside');
+
+  if (res.betterMode === 'equal') {
+    el('gapHeadline').textContent = 'Inside and Outside IR35 deliver virtually identical take-home pay';
+  } else if (res.betterMode === 'outside') {
+    el('gapHeadline').textContent = `Outside pays +${gbp2(res.diffDaily)}/day more (+${gbp0(res.diffAnnual)}/yr)`;
+  } else {
+    el('gapHeadline').textContent = `Inside pays +${gbp2(-res.diffDaily)}/day more (+${gbp0(-res.diffAnnual)}/yr)`;
+  }
+
+  const equivNode = el('equivHeadline');
+  equivNode.replaceChildren();
+  equivNode.append('Equivalent Inside day rate needed to match Outside: ');
+  const strong = document.createElement('strong');
+  strong.textContent = gbp0(res.equivalentInsideDayRate) + '/day';
+  equivNode.append(strong);
+  if (outside.retainedProfit > 1) {
+    equivNode.append(' (excluding retained Ltd cash)');
+  }
+
+  renderBreakdown(res);
+  saveState(params);
+}
+
+function updateField(patch) {
+  state = normalizeParams({ ...state, ...patch });
+  render();
+}
+
+el('dayRate').oninput = e => updateField({ dayRate: e.target.value });
+el('dayRate').onblur = () => { el('dayRate').value = String(state.dayRate); };
+el('workingDays').oninput = e => updateField({ workingDays: e.target.value });
+el('workingDays').onblur = () => { el('workingDays').value = String(state.workingDays); };
+
+el('rateDown').onclick = () => {
+  state = normalizeParams({ ...state, dayRate: state.dayRate - 25 });
+  el('dayRate').value = String(state.dayRate);
+  render();
+};
+el('rateUp').onclick = () => {
+  state = normalizeParams({ ...state, dayRate: state.dayRate + 25 });
+  el('dayRate').value = String(state.dayRate);
+  render();
+};
+for (const btn of document.querySelectorAll('.preset-btn')) {
+  btn.onclick = () => {
+    state = normalizeParams({ ...state, dayRate: Number(btn.dataset.rate) });
+    el('dayRate').value = String(state.dayRate);
+    render();
+  };
+}
+
+el('taxYear').onchange = e => updateField({ taxYear: e.target.value });
+el('nation').onchange = e => updateField({ nation: e.target.value });
+el('umbrellaMargin').oninput = e => updateField({ umbrellaMarginWeekly: e.target.value });
+el('umbrellaMargin').onblur = () => { el('umbrellaMargin').value = String(state.umbrellaMarginWeekly); };
+el('ltdExpenses').oninput = e => updateField({ ltdExpensesAnnual: e.target.value });
+el('ltdExpenses').onblur = () => { el('ltdExpenses').value = String(state.ltdExpensesAnnual); };
+el('directorSalary').onchange = e => updateField({ directorSalary: Number(e.target.value) });
+el('dividendCap').onchange = e => updateField({ dividendCap: e.target.value });
+el('applyLevy').onchange = e => updateField({ applyLevy: e.target.checked });
+el('employmentAllowance').onchange = e => updateField({ employmentAllowance: e.target.checked });
+
+function openHelpDialog(focusSettings = false) {
+  if (!dialog.open) dialog.showModal();
+  if (focusSettings) el('taxYear')?.focus({ preventScroll: false });
+}
+el('help').onclick = () => openHelpDialog(false);
+el('openSettings').onclick = () => openHelpDialog(true);
+el('close').onclick = () => dialog.close();
+dialog.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && dialog.open) dialog.close();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    openHelpDialog(false);
+  }
+});
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function buildShareUrl() {
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/uk-ir35-rate/'
+    : location.origin + location.pathname;
+  return base + buildShareHash(state);
+}
+
+el('share').onclick = async () => {
+  const res = lastResult || calculateComparison(state);
+  const { params, inside, outside } = res;
+  const shareUrl = buildShareUrl();
+  const nationLabel = params.nation === 'scotland' ? 'Scotland' : 'England/Wales/NI';
+  const summary = [
+    `UK IR35 Rate (${TAX_YEARS[params.taxYear].label}, ${nationLabel})`,
+    `Rate: ${gbp0(params.dayRate)}/day × ${params.workingDays} days (${gbp0(inside.grossBilling)} gross)`,
+    `Inside IR35 (Umbrella): ${gbp2(inside.netDaily)}/day (${gbp0(inside.netTakeHome)}/yr, ${pct1(inside.retentionPct)})`,
+    `Outside IR35 (Ltd): ${gbp2(outside.netDaily)}/day (${gbp0(outside.netTakeHome)}/yr, ${pct1(outside.retentionPct)})`,
+    `Equivalent Inside rate: ${gbp0(res.equivalentInsideDayRate)}/day`,
+    shareUrl
+  ].join('\n');
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'UK IR35 Rate Comparison', text: summary, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  const copied = await copyTextSafe(summary);
+  showToast(copied ? 'Summary & link copied' : 'Copy unavailable in this browser');
+};
+
+el('copyLink').onclick = async () => {
+  const copied = await copyTextSafe(buildShareUrl());
+  showToast(copied ? 'Settings link copied' : 'Copy unavailable in this browser');
+};
+
+el('reset').onclick = () => {
+  const snapshot = { ...state };
+  state = { ...DEFAULT_PARAMS };
+  if (location.protocol !== 'file:' && location.hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  syncInputsFromState();
+  render();
+  showToast('Defaults restored', 4500, () => {
+    state = normalizeParams(snapshot);
+    syncInputsFromState();
+    render();
+    showToast('Previous figures restored');
+  });
+};
+
+window.addEventListener('hashchange', () => {
+  state = applyHashParams(state);
+  syncInputsFromState();
+  render();
+});
+
+renderHeaderVersion();
+applyLocale();
+syncInputsFromState();
+render();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'uk-ir35-rate-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
