@@ -204,7 +204,7 @@ function render() {
 
   el('contextSummary').textContent = `GB · ${yearLabel} · ${nationLabel} · ${gbp0(params.umbrellaMarginWeekly)}/wk umbrella`;
   const weeks = (params.workingDays / 5).toFixed(params.workingDays % 5 === 0 ? 0 : 1);
-  el('weeksHint').textContent = `${weeks} wks · ${gbp0(inside.grossBilling)} gross`;
+  el('weeksHint').textContent = `${weeks} five-day equivalent weeks · ${gbp0(inside.grossBilling)} gross`;
 
   for (const btn of document.querySelectorAll('.preset-btn')) {
     btn.classList.toggle('active', Number(btn.dataset.rate) === params.dayRate);
@@ -231,12 +231,19 @@ function render() {
   el('insideCard').classList.toggle('winner', res.betterMode === 'inside');
   el('outsideCard').classList.toggle('winner', res.betterMode === 'outside');
 
+  const gapEl = el('gapHeadline');
+  gapEl.replaceChildren();
   if (res.betterMode === 'equal') {
-    el('gapHeadline').textContent = 'Inside and Outside IR35 deliver virtually identical take-home pay';
-  } else if (res.betterMode === 'outside') {
-    el('gapHeadline').textContent = `Outside pays +${gbp2(res.diffDaily)}/day more (+${gbp0(res.diffAnnual)}/yr)`;
+    gapEl.textContent = 'Inside and Outside IR35 deliver virtually identical take-home pay';
   } else {
-    el('gapHeadline').textContent = `Inside pays +${gbp2(-res.diffDaily)}/day more (+${gbp0(-res.diffAnnual)}/yr)`;
+    const label = res.betterMode === 'outside' ? 'Outside' : 'Inside';
+    const dDay = res.betterMode === 'outside' ? res.diffDaily : -res.diffDaily;
+    const dYr = res.betterMode === 'outside' ? res.diffAnnual : -res.diffAnnual;
+    gapEl.append(`${label} pays +${gbp2(dDay)}/day more `);
+    const yrSpan = document.createElement('span');
+    yrSpan.className = 'nowrap';
+    yrSpan.textContent = `(+${gbp0(dYr)}/yr)`;
+    gapEl.append(yrSpan);
   }
 
   const equivNode = el('equivHeadline');
@@ -407,6 +414,82 @@ render();
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    const copied = await copyTextSafe(u);
+    showToast(copied ? 'App link copied' : 'Copy unavailable in this browser');
   });
+})();
+
+// Keep invalid drafts out of the saved calculation.
+(() => {
+  if (typeof document === 'undefined') return;
+  const rules = [
+    { el: document.getElementById('dayRate'), msg: '⚠ £50–£10,000 day rate', test: v => { const n = Number(v); return v !== '' && Number.isFinite(n) && n >= 50 && n <= 10000; } },
+    { el: document.getElementById('workingDays'), msg: '⚠ 1–365 working days', test: v => { const n = Number(v); return v !== '' && Number.isInteger(n) && n >= 1 && n <= 365; } },
+    { el: document.getElementById('umbrellaMargin'), msg: '⚠ £0–£500 weekly margin', test: v => { const n = Number(v); return v !== '' && Number.isFinite(n) && n >= 0 && n <= 500; } },
+    { el: document.getElementById('ltdExpenses'), msg: '⚠ £0–£200,000 annual costs', test: v => { const n = Number(v); return v !== '' && Number.isFinite(n) && n >= 0 && n <= 200000; } }
+  ].filter(r => r.el);
+  const byEl = new Map(rules.map(r => [r.el, r]));
+  const results = document.querySelectorAll('.cards-grid,.gap-card,.breakdown-card,#weeksHint');
+  const buttons = document.querySelectorAll('#share,#copyLink');
+  const drafts = new Map();
+  const paused = new Map();
+  function refresh() {
+    const invalid = drafts.size > 0;
+    results.forEach(node => node.classList.toggle('pending-input', invalid));
+    for (const button of buttons) {
+      if (invalid) {
+        if (!paused.has(button)) paused.set(button, button.disabled);
+        button.disabled = true;
+      } else if (paused.has(button)) {
+        button.disabled = paused.get(button);
+        paused.delete(button);
+      }
+    }
+    for (const rule of rules) {
+      const input = rule.el;
+      const id = input.id + 'DraftError';
+      if (!drafts.has(input)) {
+        document.getElementById(id)?.remove();
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-errormessage');
+        continue;
+      }
+      if (input.value !== drafts.get(input)) input.value = drafts.get(input);
+      if (document.getElementById(id)) continue;
+      const note = document.createElement('small');
+      note.id = id;
+      note.className = 'draft-error';
+      note.setAttribute('role', 'alert');
+      note.textContent = rule.msg;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-errormessage', id);
+      const anchor = input.closest('.stepper-row') || input.parentElement;
+      anchor.insertAdjacentElement('afterend', note);
+    }
+  }
+  function validate(event) {
+    const input = event.target;
+    const rule = byEl.get(input);
+    if (!rule) {
+      if (drafts.size) queueMicrotask(refresh);
+      return;
+    }
+    const raw = input.value.trim();
+    if (rule.test(raw)) {
+      drafts.delete(input);
+    } else {
+      drafts.set(input, input.value);
+      event.stopImmediatePropagation();
+    }
+    refresh();
+  }
+  for (const type of ['input', 'change']) document.addEventListener(type, validate, true);
+  document.addEventListener('blur', event => {
+    if (drafts.has(event.target)) event.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('click', event => {
+    if (!drafts.size) return;
+    if (event.target.closest('button[id*="reset" i],button[id*="sample" i],.preset-btn,#rateDown,#rateUp')) drafts.clear();
+    queueMicrotask(refresh);
+  }, true);
 })();

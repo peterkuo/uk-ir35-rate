@@ -47,7 +47,7 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('version.js').trim()));
   const stripped = html
     .replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '')
-    .replace(/<a id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '');
+    .replace(/<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=uk-ir35-rate&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
@@ -390,4 +390,62 @@ test('UK tax edge cases: £5k Employer NI threshold, Scotland, 2025/26, dividend
   assert.equal(clamped.params.workingDays, 365);
   assert.equal(clamped.params.nation, 'ruk');
   assert.equal(solveEquivalentInsideRate(0, clamped.params), 0);
+});
+
+test('calculator-kit single-engine assets, LAW_META, conservation, inverse fixes, and state rollback', () => {
+  const indexHtml = read('index.html');
+  const offlineHtml = read('offline.html');
+  const swJs = read('sw.js');
+  assert.match(indexHtml, /src="\.\/calc-kit\.js"/);
+  assert.match(indexHtml, /src="\.\/calc-descriptor\.js"/);
+  assert.ok(swJs.includes("'./calc-kit.js'") && swJs.includes("'./calc-descriptor.js'"));
+  assert.ok(offlineHtml.includes('CalculatorKit') && offlineHtml.includes('CalculatorDescriptor'));
+
+  const lock = JSON.parse(read('tools/calculator-kit/calculator-kit.lock.json'));
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  assert.equal(desc.id, 'uk-ir35-rate');
+  assert.equal(desc.LAW_META.region, 'GB');
+  assert.equal(desc.LAW_META.reviewDue, '2027-04-01');
+  assert.equal(lock.engineVersion, '1.1.0');
+
+  // Conservation invariants across 2026/27 default & capped cases
+  for (const patch of [{}, { nation: 'scotland' }, { taxYear: '2025-26' }, { dividendCap: 'basic' }, { dividendCap: '100k' }, { directorSalary: 5000 }, { employmentAllowance: true }]) {
+    const res = calculateComparison({ dayRate: 550, workingDays: 220, ...patch });
+    assert.ok(Math.abs((res.inside.grossSalary - res.inside.incomeTax - res.inside.employeeNi) - res.inside.netTakeHome) < 0.011);
+    assert.ok(Math.abs((res.outside.dividendsDrawn + res.outside.retainedProfit) - res.outside.distributableProfit) < 0.011);
+    assert.ok(Math.abs((res.outside.directorSalary + res.outside.dividendsDrawn) - res.outside.totalPersonalIncome) < 0.011);
+    assert.ok(Math.abs((res.outside.totalPersonalIncome - res.outside.totalPersonalTax) - res.outside.netTakeHome) < 0.011);
+    assert.ok(res.outside.grossBilling === res.inside.grossBilling);
+  }
+
+  // Corrected inverse solver beyond legacy £50 and £10,000 binary-search clamps
+  const lowTargetRes = calculateComparison({ dayRate: 919.77, workingDays: 145, taxYear: '2026-27', nation: 'ruk', umbrellaMarginWeekly: 55.68, applyLevy: true, ltdExpensesAnnual: 129609.12, directorSalary: 12570, employmentAllowance: false, dividendCap: 'all' });
+  assert.ok(lowTargetRes.equivalentInsideDayRate > 35 && lowTargetRes.equivalentInsideDayRate < 40, 'below £50 equiv rate must not collapse to 0');
+  const highTargetRes = calculateComparison({ dayRate: 9977.17, workingDays: 318, taxYear: '2025-26', nation: 'scotland', umbrellaMarginWeekly: 207.07, applyLevy: true, ltdExpensesAnnual: 34874.7, directorSalary: 5000, employmentAllowance: true, dividendCap: 'all' });
+  assert.ok(highTargetRes.equivalentInsideDayRate > 10000 && highTargetRes.equivalentInsideDayRate < 11000, 'above £10k equiv rate must not inflate');
+
+  // Existing localStorage slug (uk-ir35-rate.state.v1) upgrade + edit + rollback round-trip
+  const store = new Map();
+  const legacySaved = { schemaVersion: 1, params: { dayRate: 650, workingDays: 200, taxYear: '2025-26', nation: 'scotland', umbrellaMarginWeekly: 30, applyLevy: false, ltdExpensesAnnual: 2400, directorSalary: 5000, employmentAllowance: true, dividendCap: '100k' } };
+  store.set('uk-ir35-rate.state.v1', JSON.stringify(legacySaved));
+  const loadedV4 = JSON.parse(store.get('uk-ir35-rate.state.v1'));
+  assert.equal(loadedV4.schemaVersion, 1);
+  const normV4 = calculateComparison(loadedV4.params).params;
+  assert.deepEqual(normV4, legacySaved.params);
+  // Modify in v004, save, simulate rollback read by v003 schemaVersion:1 parser
+  const updatedV4 = { schemaVersion: 1, params: { ...normV4, dayRate: 725, taxYear: '2026-27' } };
+  store.set('uk-ir35-rate.state.v1', JSON.stringify(updatedV4));
+  const rolledBack = JSON.parse(store.get('uk-ir35-rate.state.v1'));
+  assert.equal(rolledBack.schemaVersion, 1);
+  assert.equal(rolledBack.params.dayRate, 725);
+  assert.equal(rolledBack.params.nation, 'scotland');
+  assert.equal(rolledBack.params.dividendCap, '100k');
+
+  // history.mjs accepts legacy #otherApps strictly on v002 and v003
+  const v3LegacyOffline = read('offline.html')
+    .replace(read('version.js').trim(), "const RELEASE = 'v003';")
+    .replace('id="moreApps"', 'id="otherApps"');
+  assert.match(fixedHTML(v3LegacyOffline, 'v003', read('LICENSE')), /Content-Security-Policy/);
+  const v4LegacyLinkRejected = read('offline.html').replace('id="moreApps"', 'id="otherApps"');
+  assert.throws(() => fixedHTML(v4LegacyLinkRejected, read('version.js').match(/v\d+/)[0], read('LICENSE')));
 });

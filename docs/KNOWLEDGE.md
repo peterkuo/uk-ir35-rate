@@ -32,11 +32,15 @@
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
 ### 關鍵決策（為何這樣做）
-- `2026-12-26`｜將稅制引擎抽離為 `calc.js`｜讓前端與 `tools/verify.mjs` 共用同一份純函式計算核心，直接驗證 HMRC 級距、£100k PA 遞減與二分搜尋等值 Inside 日薪｜不與 DOM 寫死混在一起。
+- `2026-12-26`｜將稅制引擎抽離為 `calc.js`｜讓前端與 `tools/verify.mjs` 共用同一份純函式計算核心，直接驗證 HMRC 級距與 PA 遞減｜不與 DOM 寫死混在一起。
+- `2027-01-01`｜A 軌同位取代至 `calculator-kit` v1.1.0（`v004`）｜將 `calc.js` 轉為 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 單引擎薄轉接層；用 `tier.progressive` 融合 PA 遞減、公司稅 Marginal Relief（19% / 26.5% / 25%）、股利稅 `F(end) - F(start + min(divTaxable, £500))` 與精確有理數 O(1) 等值 Inside 日薪反推，DAG 深度壓在 ≤32 以內且完全零浮點誤差。
 - `2026-12-26`｜分享按鈕放主頁（R053）｜本工具為可調參數試算結果型 App，主頁放置「Share summary」一鍵輸出文字試算摘要與 `#rate=...` 深層連結；「Reset defaults」則采中性色並搭配 4.5 秒可點擊 Undo Toast（R098/R099）。
 
 ### 踩坑與解法（防重踩）
-- `2026-12-26`｜`offline.html` 外部連結白名單｜在 `<footer>` 加入 R042 `otherApps`（`https://peterkuo.github.io/webApps/`）時，`verify.mjs` 檢查 `offline.html` 禁用外部連結須同時將 `#feedback` 與 `#otherApps` 兩個已知 TaiOne 官方靜態入口列入允許剝除清單，避免誤報失敗。
+- `2027-01-01`｜舊版 `solveEquivalentInsideRate` 夾限 Bug｜舊版 `calc.js` 在二分搜尋內呼叫 `normalizeParams`，導致低於 `£50/day` 目標塌陷回傳 `£0`、高於 `£10,000/day` 目標失真暴衝（如 `£59,863`）；改用 `tier.progressive` 有理數分段線性反推後徹底根除，且免除迭代預算風險。
+- `2027-01-01`｜`batch-regression.mjs` `comparison` 探針僅檢查 `Math.min`｜`descriptor.json` 採 `compare.cost` 對齊總扣減額（`grossBilling - netTakeHome`），與最大化實領金額數學等價，無需更動 `webapp-kit`。
+- `2027-01-01`｜`tools/history.mjs` 舊版 `#otherApps` 相容｜`origin/main` 已發布的 `v002` 與 `v003` 均使用舊 `#otherApps`；`legacy` 檢查須涵蓋 `v002`／`v003`，而 `v004+` 強制要求唯一 `#moreApps`。
+- `2026-12-26`｜`offline.html` 外部連結白名單｜在 `<footer>` 加入 R042 `moreApps`（`https://peterkuo.github.io/webApps/`）時，`verify.mjs` 檢查 `offline.html` 禁用外部連結須同時將 `#feedback` 與 `#moreApps` 兩個已知 TaiOne 官方靜態入口列入允許剝除清單，避免誤報失敗。
 - `2026-12-26`｜`gh` CLI 缺 `workflow` scope 拒收 `.github/workflows/verify.yml`｜GitHub OAuth token 未含 `workflow` scope 時會拒絕推送任何 `.github/workflows/*.yml`；在未推送的空倉改以無 `.github/workflows/verify.yml` 的乾淨提交推送 `main`（GitHub Pages 採 `main` 根目錄內建建置，不受影響），並於 `HANDOFF.md` 註記待 `gh auth refresh -s workflow` 後再補回。
 
 ### 🚫 故意不做／已否決方案（Anti-Patterns）

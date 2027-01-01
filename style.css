@@ -26,6 +26,7 @@
 }
 
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -35,6 +36,7 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 46rem);
   min-width: 0;
   display: grid;
@@ -84,7 +86,9 @@ button, select, #offline {
   cursor: pointer;
 }
 button:active { filter: brightness(.92) }
+button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 :focus-visible { outline: 3px solid #246454; outline-offset: 2px }
+.nowrap { white-space: nowrap; }
 
 #help {
   width: 44px;
@@ -123,6 +127,7 @@ button:active { filter: brightness(.92) }
 }
 
 .inputs-card {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 12px;
 }
@@ -134,6 +139,7 @@ button:active { filter: brightness(.92) }
 }
 
 .input-group {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
 }
@@ -210,6 +216,7 @@ input[type="number"] {
 }
 
 .days-row {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
 }
@@ -444,6 +451,7 @@ p { margin: .25rem 0 .65rem }
   }
 }
 .field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 4px;
   font-size: 0.86rem;
@@ -633,4 +641,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+body .pending-input { display: none !important; }
+.draft-error {
+  display: block;
+  color: #9e2a2b;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+  .toast-undo { min-height: 44px; min-width: 44px; }
 }

@@ -1,0 +1,884 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "uk-ir35-rate",
+  "cases": [
+    {
+      "id": "UK-IR35-LAW-SPOT1-SAL-50000",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+        "docs/LAW-SPEC.md Spot Check 1"
+      ],
+      "input": {
+        "dayRate": "567.50",
+        "workingDays": "100",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "0",
+        "applyLevy": false,
+        "ltdExpensesAnnual": "0",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "5675000",
+        "insideGrossSalary": "5000000",
+        "insideEmployerNi": "675000",
+        "insideLevy": "0",
+        "insideEmployeeNi": "299440",
+        "insideIncomeTax": "748600",
+        "insideNetTakeHome": "3951960"
+      },
+      "derivation": [
+        "Billing = 567.50 * 100 = £56,750.00 (no margin, no levy)",
+        "Salary = £50,000.00 -> Employer NI = (50,000 - 5,000) * 15% = £6,750.00; 50,000 + 6,750 = £56,750.00",
+        "Employee NI = (50,000 - 12,570) * 8% = 37,430 * 0.08 = £2,994.40",
+        "Income Tax = (50,000 - 12,570) * 20% = 37,430 * 0.20 = £7,486.00",
+        "Net take-home = 50,000 - 7,486.00 - 2,994.40 = £39,519.60"
+      ]
+    },
+    {
+      "id": "UK-IR35-LAW-SPOT2-DIR-12570",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+        "docs/LAW-SPEC.md Spot Check 2"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "outsideDirectorSalary": "1257000",
+        "outsideEmployerNiSalary": "113550",
+        "outsideEmployeeNiSalary": "0",
+        "outsideIncomeTaxSalary": "0"
+      },
+      "derivation": [
+        "Director salary = £12,570.00 (matches Personal Allowance & Primary Threshold)",
+        "Employer Class 1 NI = (12,570 - 5,000) * 15% = 7,570 * 0.15 = £1,135.50",
+        "Employee Class 1 NI = £0.00; Income Tax on salary = £0.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-LAW-SPOT3-SAL-60270",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+        "docs/LAW-SPEC.md Spot Check 3"
+      ],
+      "input": {
+        "dayRate": "6856.05",
+        "workingDays": "10",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "0",
+        "applyLevy": false,
+        "ltdExpensesAnnual": "0",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "6856050",
+        "insideGrossSalary": "6027000",
+        "insideEmployerNi": "829050",
+        "insideEmployeeNi": "321600",
+        "insideIncomeTax": "1154000",
+        "insideNetTakeHome": "4551400"
+      },
+      "derivation": [
+        "Billing = 6856.05 * 10 = £68,560.50 (no margin, no levy)",
+        "Salary = £60,270.00 -> Employer NI = (60,270 - 5,000) * 15% = £8,290.50; 60,270 + 8,290.50 = £68,560.50",
+        "Employee NI = (50,270 - 12,570) * 8% + (60,270 - 50,270) * 2% = 3,016 + 200 = £3,216.00",
+        "Income Tax = 37,700 * 20% + 10,000 * 40% = 7,540 + 4,000 = £11,540.00",
+        "Net take-home = 60,270 - 11,540 - 3,216 = £45,514.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-LAW-SPOT4-DIV-BASIC-37700",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S2: https://www.gov.uk/tax-on-dividends",
+        "docs/LAW-SPEC.md Spot Check 4"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "basic"
+      },
+      "expected": {
+        "outsideDirectorSalary": "1257000",
+        "outsideDividendsDrawn": "3770000",
+        "outsideTotalPersonalIncome": "5027000",
+        "outsideDividendTax": "399900",
+        "outsideNetTakeHome": "4627100",
+        "outsideRetainedProfit": "4358846"
+      },
+      "derivation": [
+        "dividendCap=\"basic\" caps total personal income at £50,270 -> £12,570 salary + £37,700 dividends",
+        "Taxable dividends = £37,700; £500 dividend allowance exempt -> £37,200 at 10.75% = £3,999.00",
+        "Net take-home = 50,270.00 - 3,999.00 = £46,271.00; retained Ltd cash = 81,288.46 - 37,700 = £43,588.46"
+      ]
+    },
+    {
+      "id": "UK-IR35-LAW-SPOT5-DIV-HIGHER-10000",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S2: https://www.gov.uk/tax-on-dividends",
+        "docs/LAW-SPEC.md Spot Check 5"
+      ],
+      "input": {
+        "dayRate": "735.02",
+        "workingDays": "100",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "0",
+        "applyLevy": false,
+        "ltdExpensesAnnual": "0.58",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "outsideDirectorSalary": "1257000",
+        "outsideCompanyProfit": "5979592",
+        "outsideCorpTax": "1209592",
+        "outsideDividendsDrawn": "4770000",
+        "outsideDividendTax": "757400"
+      },
+      "derivation": [
+        "Billing £73,502.00 - £0.58 exp - £12,570 salary - £1,135.50 Emp NI = £59,795.92 profit",
+        "Corp Tax = £50,000 * 19% + £9,795.92 * 26.5% = £9,500 + £2,595.9188 = £12,095.92 (HALF_UP)",
+        "Distributable dividends = £59,795.92 - £12,095.92 = £47,700.00 exact",
+        "Dividend Tax = £500 exempt + £37,200 * 10.75% (£3,999.00) + £10,000 higher-rate * 35.75% (£3,575.00) = £7,574.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-DEFAULT-550-220-RUK-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: GOV.UK Employers 2026-27",
+        "S2: GOV.UK Tax on Dividends 2026-27"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "12100000",
+        "insideUmbrellaMargin": "110000",
+        "insideEmployerNi": "1491883",
+        "insideLevy": "52229",
+        "insideGrossSalary": "10445887",
+        "insidePA": "1034056",
+        "insideIncomeTax": "3010732",
+        "insideEmployeeNi": "409978",
+        "insideNetTakeHome": "7025177",
+        "outsideExpenses": "180000",
+        "outsideCompanyProfit": "10549450",
+        "outsideCorpTax": "2420604",
+        "outsideDistributableProfit": "8128846",
+        "outsideDividendTax": "1958187",
+        "outsideNetTakeHome": "7427659",
+        "diffAnnual": "402482",
+        "betterMode": "outside",
+        "equivInsideDayRate": "60561"
+      },
+      "derivation": [
+        "Gross = 550 * 220 = £121,000; Umbrella margin = 25 * 44 = £1,100; fund = £119,900",
+        "Inside salary = (119,900 + 750) / 1.155 = £104,458.87; Emp NI = £14,918.83; Levy = £522.29",
+        "Inside PA = 12,570 - (104,458.87 - 100,000)/2 = £10,340.56; taxable = £94,118.31",
+        "Inside IT = 37,700*20% + 56,418.31*40% = £30,107.32; Emp NI = 37,700*8% + 54,188.87*2% = £4,099.78; Net = £70,251.77",
+        "Outside profit = 121,000 - 1,800 - 12,570 - 1,135.50 = £105,494.50; Corp Tax = 50,000*19% + 55,494.50*26.5% = £24,206.04",
+        "Outside div = £81,288.46; div tax = (37,200*10.75% + 43,588.46*35.75%) = £3,999.00 + £15,582.87 = £19,581.87; Net = £74,276.59",
+        "Diff = 74,276.59 - 70,251.77 = £4,024.82 (Outside wins); Equiv inside rate for £74,276.59 = £605.61/day"
+      ]
+    },
+    {
+      "id": "UK-IR35-SCOTLAND-550-220-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: GOV.UK Employers 2026-27",
+        "Scottish Income Tax 2026-27 bands"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "scotland",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "insideGrossSalary": "10445887",
+        "outsideDividendTax": "1958187",
+        "outsideNetTakeHome": "7427659",
+        "betterMode": "outside"
+      },
+      "derivation": [
+        "Scotland changes non-dividend Income Tax bands only; dividend tax follows UK-wide rates (10.75%/35.75%/39.35%)",
+        "Director salary £12,570 is covered by Personal Allowance so Outside net (£74,276.59) matches rUK"
+      ]
+    },
+    {
+      "id": "UK-IR35-RUK-550-220-2025",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2025-26",
+      "evaluationDate": "2025-10-01",
+      "sourceRefs": [
+        "HMRC 2025-26 Dividend rates 8.75%/33.75%/39.35%"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2025-26",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "outsideDividendsDrawn": "8128846",
+        "outsideDividendTax": "1796611",
+        "outsideNetTakeHome": "7589235"
+      },
+      "derivation": [
+        "2025/26 dividend tax = 37,200 * 8.75% + 43,588.46 * 33.75% = 3,255.00 + 14,711.11 = £17,966.11",
+        "2025/26 Outside net = 93,858.46 - 17,966.11 = £75,892.35 (higher than 2026/27 £74,276.59 by £1,615.76)"
+      ]
+    },
+    {
+      "id": "UK-IR35-SCOTLAND-550-220-2025",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2025-26",
+      "evaluationDate": "2025-10-01",
+      "sourceRefs": [
+        "Scottish Income Tax 2025-26 bands",
+        "HMRC 2025-26 Dividend rates"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2025-26",
+        "nation": "scotland",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "insideGrossSalary": "10445887",
+        "outsideDividendTax": "1796611",
+        "outsideNetTakeHome": "7589235"
+      },
+      "derivation": [
+        "2025/26 Scotland Inside uses 2025/26 Scottish bands (starter £2,827, basic £14,921)",
+        "Outside director salary £12,570 has £0 Income Tax so Outside net matches 2025/26 rUK £75,892.35"
+      ]
+    },
+    {
+      "id": "UK-IR35-BELOW-5K-THRESHOLD",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: £5,000 Secondary Threshold"
+      ],
+      "input": {
+        "dayRate": "50",
+        "workingDays": "50",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "0",
+        "applyLevy": false,
+        "ltdExpensesAnnual": "0",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "250000",
+        "insideGrossSalary": "250000",
+        "insideEmployerNi": "0",
+        "insideLevy": "0",
+        "insideNetTakeHome": "250000",
+        "outsideDirectorSalary": "250000",
+        "outsideEmployerNiSalary": "0",
+        "outsideCompanyProfit": "0",
+        "outsideNetTakeHome": "250000",
+        "betterMode": "equal"
+      },
+      "derivation": [
+        "Gross = 50 * 50 = £2,500 <= £5,000 Secondary Threshold",
+        "Employer NI = £0, Employee NI = £0, Income Tax = £0 for both Inside and Outside -> equal at £2,500.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-CORP-MAIN-ABOVE-250K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "HMRC Corporation Tax 25% above £250k",
+        "S2: Additional dividend rate 39.35%"
+      ],
+      "input": {
+        "dayRate": "1500",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "33000000",
+        "outsideCompanyProfit": "31449450",
+        "outsideCorpTax": "7862363",
+        "outsidePA": "0"
+      },
+      "derivation": [
+        "Profit = 330,000 - 1,800 - 12,570 - 1,135.50 = £314,494.50 (> £250,000)",
+        "Corp Tax = 314,494.50 * 25% = £78,623.625 -> HALF_UP = £78,623.63 (7862363p)",
+        "Total personal income > £125,140 -> Personal Allowance = £0.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-DIR-5000-ZERO-ENIC",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: £5,000 Secondary Threshold"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "5000",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "outsideDirectorSalary": "500000",
+        "outsideEmployerNiSalary": "0",
+        "outsideCompanyProfit": "11420000",
+        "outsideCorpTax": "2651300"
+      },
+      "derivation": [
+        "Director salary = £5,000 -> Employer NI = £0.00",
+        "Company profit = 121,000 - 1,800 - 5,000 = £114,200.00",
+        "Corp Tax = 50,000 * 19% + 64,200 * 26.5% = 9,500 + 17,013 = £26,513.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-EMPLOYMENT-ALLOWANCE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: Employment Allowance removes Employer NI on director salary"
+      ],
+      "input": {
+        "dayRate": "550",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": true,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "outsideDirectorSalary": "1257000",
+        "outsideEmployerNiSalary": "0",
+        "outsideCompanyProfit": "10663000",
+        "outsideCorpTax": "2450695"
+      },
+      "derivation": [
+        "Employment Allowance zeroes Employer NI on £12,570 salary",
+        "Profit = 121,000 - 1,800 - 12,570 = £106,630.00",
+        "Corp Tax = 50,000 * 19% + 56,630 * 26.5% = 9,500 + 15,006.95 = £24,506.95"
+      ]
+    },
+    {
+      "id": "UK-IR35-DIV-CAP-100K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S2: 2026-27 Dividend rates",
+        "Personal Allowance taper at £100,000"
+      ],
+      "input": {
+        "dayRate": "800",
+        "workingDays": "220",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "25",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "100k"
+      },
+      "expected": {
+        "outsideDirectorSalary": "1257000",
+        "outsideDividendsDrawn": "8743000",
+        "outsideTotalPersonalIncome": "10000000",
+        "outsidePA": "1257000",
+        "outsideDividendTax": "2177748"
+      },
+      "derivation": [
+        "100k cap draws £12,570 salary + £87,430 dividends = £100,000 total personal income (full £12,570 PA preserved)",
+        "Dividend tax = 37,200 * 10.75% (£3,999.00) + 49,730 * 35.75% (£17,778.475) = £21,777.475 -> HALF_UP £21,777.48"
+      ]
+    },
+    {
+      "id": "UK-IR35-INSIDE-WINS-HIGH-LTD-EXP",
+      "kind": "comparison",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "S1: £5,000 Secondary Threshold"
+      ],
+      "input": {
+        "dayRate": "50",
+        "workingDays": "100",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "0",
+        "applyLevy": false,
+        "ltdExpensesAnnual": "5000",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "500000",
+        "insideNetTakeHome": "500000",
+        "outsideNetTakeHome": "0",
+        "betterMode": "inside"
+      },
+      "derivation": [
+        "Inside: £5,000 billing, £0 margin, £0 Emp NI, £0 tax -> £5,000.00 net",
+        "Outside: £5,000 billing - £5,000 Ltd expenses = £0.00 net -> Inside wins by £5,000.00"
+      ]
+    },
+    {
+      "id": "UK-IR35-MARGIN-CAPS-AT-GROSS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "Contract boundary clamping"
+      ],
+      "input": {
+        "dayRate": "50",
+        "workingDays": "1",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "500",
+        "applyLevy": true,
+        "ltdExpensesAnnual": "0",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "5000",
+        "insideUmbrellaMargin": "5000",
+        "insideGrossSalary": "0",
+        "insideNetTakeHome": "0",
+        "outsideDirectorSalary": "5000",
+        "outsideNetTakeHome": "5000"
+      },
+      "derivation": [
+        "1 day at £50 = £50 gross billing; weekly margin £500/5 = £100 is capped at £50 gross -> Inside net £0",
+        "Outside has £0 expenses so director salary = £50, Emp NI = £0, net = £50"
+      ]
+    },
+    {
+      "id": "UK-IR35-LTD-EXP-EXCEEDS-GROSS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-ir35-2026-27",
+      "sourceRefs": [
+        "Contract boundary clamping"
+      ],
+      "input": {
+        "dayRate": "50",
+        "workingDays": "10",
+        "taxYear": "2026-27",
+        "nation": "ruk",
+        "umbrellaMarginWeekly": "0",
+        "applyLevy": false,
+        "ltdExpensesAnnual": "1800",
+        "directorSalary": "12570",
+        "employmentAllowance": false,
+        "dividendCap": "all"
+      },
+      "expected": {
+        "grossBilling": "50000",
+        "outsideExpenses": "50000",
+        "outsideDirectorSalary": "0",
+        "outsideEmployerNiSalary": "0",
+        "outsideNetTakeHome": "0",
+        "equivInsideDayRate": "0"
+      },
+      "derivation": [
+        "Gross = £500; Ltd expenses £1,800 capped at £500 -> £0 profit, £0 salary, £0 net, £0 equiv inside day rate"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "UK-IR35-AMOUNT-001: GBP minor units (pence), dot decimal, comma grouping, non-negative up to £10,000 day rate",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000",
+      "grouped": [
+        "1,250.50",
+        125050
+      ],
+      "extra": [
+        [
+          "550",
+          55000
+        ],
+        [
+          "550.5",
+          55050
+        ],
+        [
+          "550.123",
+          null
+        ],
+        [
+          "12,34",
+          null
+        ],
+        [
+          "10000.01",
+          null
+        ],
+        [
+          "-10",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "dayRateField": {
+        "basis": "UK-IR35-FIELD-DAYRATE-001: Day rate outside £50..£10,000 retracts grossBilling and recovers cleanly",
+        "field": "dayRate",
+        "outputId": "grossBilling",
+        "valid": [
+          "550",
+          12100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "49.99",
+            null
+          ],
+          [
+            "10000.01",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "550.123",
+            null
+          ],
+          [
+            "50",
+            1100000
+          ],
+          [
+            "10000",
+            220000000
+          ]
+        ]
+      },
+      "workingDaysField": {
+        "basis": "UK-IR35-FIELD-DAYS-001: Working days outside integer 1..365 retracts grossBilling and recovers cleanly",
+        "field": "workingDays",
+        "outputId": "grossBilling",
+        "valid": [
+          "220",
+          12100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "366",
+            null
+          ],
+          [
+            "220.5",
+            null
+          ],
+          [
+            "-5",
+            null
+          ],
+          [
+            "1",
+            55000
+          ],
+          [
+            "365",
+            20075000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "employerNi5kBoundary": {
+        "basis": "UK-IR35-BOUNDARY-ENIC-5K: HMRC £5,000 Employer Class 1 NI Secondary Threshold (15% above)",
+        "field": "dayRate",
+        "outputId": "insideEmployerNi",
+        "before": [
+          {
+            "dayRate": "499",
+            "workingDays": "10",
+            "umbrellaMarginWeekly": "0",
+            "applyLevy": false
+          },
+          0
+        ],
+        "at": [
+          {
+            "dayRate": "500",
+            "workingDays": "10",
+            "umbrellaMarginWeekly": "0",
+            "applyLevy": false
+          },
+          0
+        ],
+        "after": [
+          {
+            "dayRate": "501.15",
+            "workingDays": "10",
+            "umbrellaMarginWeekly": "0",
+            "applyLevy": false
+          },
+          150
+        ]
+      },
+      "employeeNiUpperBoundary": {
+        "basis": "UK-IR35-BOUNDARY-EMPNI-50270: HMRC £50,270 Upper Earnings Limit (8% -> 2%)",
+        "field": "dayRate",
+        "outputId": "insideEmployeeNi",
+        "before": [
+          {
+            "dayRate": "5704.90",
+            "workingDays": "10",
+            "umbrellaMarginWeekly": "0",
+            "applyLevy": false
+          },
+          301520
+        ],
+        "at": [
+          {
+            "dayRate": "5706.05",
+            "workingDays": "10",
+            "umbrellaMarginWeekly": "0",
+            "applyLevy": false
+          },
+          301600
+        ],
+        "after": [
+          {
+            "dayRate": "5717.55",
+            "workingDays": "10",
+            "umbrellaMarginWeekly": "0",
+            "applyLevy": false
+          },
+          301800
+        ]
+      },
+      "corpTaxSmall50kBoundary": {
+        "basis": "UK-IR35-BOUNDARY-CORP-50K: Corporation Tax 19% small profits threshold transitioning to 26.5% marginal rate",
+        "field": "dayRate",
+        "outputId": "outsideCorpTax",
+        "before": [
+          {
+            "dayRate": "549.90",
+            "workingDays": "100",
+            "ltdExpensesAnnual": "0",
+            "directorSalary": "5000",
+            "employmentAllowance": false
+          },
+          949810
+        ],
+        "at": [
+          {
+            "dayRate": "550",
+            "workingDays": "100",
+            "ltdExpensesAnnual": "0",
+            "directorSalary": "5000",
+            "employmentAllowance": false
+          },
+          950000
+        ],
+        "after": [
+          {
+            "dayRate": "551",
+            "workingDays": "100",
+            "ltdExpensesAnnual": "0",
+            "directorSalary": "5000",
+            "employmentAllowance": false
+          },
+          952650
+        ]
+      }
+    },
+    "comparisons": {
+      "insideVsOutsideMode": {
+        "basis": "UK-IR35-COMPARE-MODES: Minimizing total deductions/unretained cash aligns with Inside vs Outside take-home winner",
+        "field": "dayRate",
+        "outputId": "modeComparison",
+        "quotes": [
+          {
+            "input": {
+              "dayRate": "550",
+              "workingDays": "220",
+              "taxYear": "2026-27",
+              "nation": "ruk",
+              "umbrellaMarginWeekly": "25",
+              "applyLevy": true,
+              "ltdExpensesAnnual": "1800",
+              "directorSalary": "12570",
+              "employmentAllowance": false,
+              "dividendCap": "all"
+            },
+            "totals": [
+              5074823,
+              4672341
+            ]
+          },
+          {
+            "input": {
+              "dayRate": "50",
+              "workingDays": "100",
+              "taxYear": "2026-27",
+              "nation": "ruk",
+              "umbrellaMarginWeekly": "0",
+              "applyLevy": false,
+              "ltdExpensesAnnual": "5000",
+              "directorSalary": "12570",
+              "employmentAllowance": false,
+              "dividendCap": "all"
+            },
+            "totals": [
+              0,
+              500000
+            ]
+          },
+          {
+            "input": {
+              "dayRate": "550",
+              "workingDays": "220",
+              "taxYear": "2026-27",
+              "nation": "ruk",
+              "umbrellaMarginWeekly": "25",
+              "applyLevy": true,
+              "ltdExpensesAnnual": "1800",
+              "directorSalary": "12570",
+              "employmentAllowance": false,
+              "dividendCap": "basic"
+            },
+            "totals": [
+              5074823,
+              7472900
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

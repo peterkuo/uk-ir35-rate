@@ -1,324 +1,247 @@
-'use strict';
-
-const TAX_YEARS = {
-  '2026-27': {
-    label: '2026/27',
-    personalAllowance: 12570,
-    taperStart: 100000,
-    basicBandWidth: 37700,
-    additionalThreshold: 125140,
-    niPrimaryThreshold: 12570,
-    niUpperLimit: 50270,
-    niEmployeeMain: 0.08,
-    niEmployeeUpper: 0.02,
-    niSecondaryThreshold: 5000,
-    niEmployerRate: 0.15,
-    apprenticeshipLevyRate: 0.005,
-    dividendAllowance: 500,
-    dividendRates: { basic: 0.1075, higher: 0.3575, additional: 0.3935 },
-    corpSmallRate: 0.19,
-    corpSmallLimit: 50000,
-    corpMainRate: 0.25,
-    corpMainLimit: 250000,
-    corpMarginalFraction: 3 / 200,
-    rukBands: [
-      { limit: 37700, rate: 0.20 },
-      { limit: 125140, rate: 0.40 },
-      { limit: Infinity, rate: 0.45 }
-    ],
-    scotlandBands: [
-      { limit: 3967, rate: 0.19 },
-      { limit: 16956, rate: 0.20 },
-      { limit: 31092, rate: 0.21 },
-      { limit: 62430, rate: 0.42 },
-      { limit: 125140, rate: 0.45 },
-      { limit: Infinity, rate: 0.48 }
-    ]
-  },
-  '2025-26': {
-    label: '2025/26',
-    personalAllowance: 12570,
-    taperStart: 100000,
-    basicBandWidth: 37700,
-    additionalThreshold: 125140,
-    niPrimaryThreshold: 12570,
-    niUpperLimit: 50270,
-    niEmployeeMain: 0.08,
-    niEmployeeUpper: 0.02,
-    niSecondaryThreshold: 5000,
-    niEmployerRate: 0.15,
-    apprenticeshipLevyRate: 0.005,
-    dividendAllowance: 500,
-    dividendRates: { basic: 0.0875, higher: 0.3375, additional: 0.3935 },
-    corpSmallRate: 0.19,
-    corpSmallLimit: 50000,
-    corpMainRate: 0.25,
-    corpMainLimit: 250000,
-    corpMarginalFraction: 3 / 200,
-    rukBands: [
-      { limit: 37700, rate: 0.20 },
-      { limit: 125140, rate: 0.40 },
-      { limit: Infinity, rate: 0.45 }
-    ],
-    scotlandBands: [
-      { limit: 2827, rate: 0.19 },
-      { limit: 14921, rate: 0.20 },
-      { limit: 31092, rate: 0.21 },
-      { limit: 62430, rate: 0.42 },
-      { limit: 125140, rate: 0.45 },
-      { limit: Infinity, rate: 0.48 }
-    ]
+/* Single-engine adapter for uk-ir35-rate backed by calculator-kit.
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
   }
-};
-
-const DEFAULT_PARAMS = {
-  dayRate: 550,
-  workingDays: 220,
-  taxYear: '2026-27',
-  nation: 'ruk',
-  umbrellaMarginWeekly: 25,
-  applyLevy: true,
-  ltdExpensesAnnual: 1800,
-  directorSalary: 12570,
-  employmentAllowance: false,
-  dividendCap: 'all'
-};
-
-function clampNumber(value, min, max, fallback) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return fallback;
-  return Math.min(max, Math.max(min, num));
-}
-
-function normalizeParams(raw = {}) {
-  return {
-    dayRate: clampNumber(raw.dayRate, 50, 10000, DEFAULT_PARAMS.dayRate),
-    workingDays: Math.round(clampNumber(raw.workingDays, 1, 365, DEFAULT_PARAMS.workingDays)),
-    taxYear: Object.hasOwn(TAX_YEARS, raw.taxYear) ? raw.taxYear : DEFAULT_PARAMS.taxYear,
-    nation: raw.nation === 'scotland' ? 'scotland' : 'ruk',
-    umbrellaMarginWeekly: clampNumber(raw.umbrellaMarginWeekly, 0, 500, DEFAULT_PARAMS.umbrellaMarginWeekly),
-    applyLevy: raw.applyLevy === undefined ? DEFAULT_PARAMS.applyLevy : Boolean(raw.applyLevy),
-    ltdExpensesAnnual: clampNumber(raw.ltdExpensesAnnual, 0, 200000, DEFAULT_PARAMS.ltdExpensesAnnual),
-    directorSalary: Number(raw.directorSalary) === 5000 ? 5000 : 12570,
-    employmentAllowance: Boolean(raw.employmentAllowance),
-    dividendCap: ['all', 'basic', '100k'].includes(raw.dividendCap) ? raw.dividendCap : 'all'
-  };
-}
-
-function computePersonalAllowance(totalIncome, rules) {
-  if (totalIncome <= rules.taperStart) return rules.personalAllowance;
-  const reduction = (totalIncome - rules.taperStart) / 2;
-  return Math.max(0, rules.personalAllowance - reduction);
-}
-
-function computeNonDividendTax(taxableIncome, bands) {
-  if (taxableIncome <= 0) return 0;
-  let tax = 0;
-  let prev = 0;
-  for (const band of bands) {
-    if (taxableIncome <= prev) break;
-    const slice = Math.min(taxableIncome, band.limit) - prev;
-    if (slice > 0) tax += slice * band.rate;
-    prev = band.limit;
+  root.ukIr35RateCalc = api;
+  if (typeof module !== 'object' || !module.exports) {
+    root.TAX_YEARS = api.TAX_YEARS;
+    root.DEFAULT_PARAMS = api.DEFAULT_PARAMS;
+    root.LAW_META = api.LAW_META;
+    root.normalizeParams = api.normalizeParams;
+    root.calculateInside = api.calculateInside;
+    root.calculateOutside = api.calculateOutside;
+    root.solveEquivalentInsideRate = api.solveEquivalentInsideRate;
+    root.calculateComparison = api.calculateComparison;
   }
-  return tax;
-}
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-function computeEmployeeNi(salary, rules) {
-  if (salary <= rules.niPrimaryThreshold) return 0;
-  const mainSlice = Math.min(salary, rules.niUpperLimit) - rules.niPrimaryThreshold;
-  const upperSlice = Math.max(0, salary - rules.niUpperLimit);
-  return mainSlice * rules.niEmployeeMain + upperSlice * rules.niEmployeeUpper;
-}
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-function computeDividendTax(nonDividendTaxable, dividendTaxable, rules) {
-  if (dividendTaxable <= 0) return 0;
-  let allowanceLeft = rules.dividendAllowance;
-  let tax = 0;
-  const divBands = [
-    { limit: rules.basicBandWidth, rate: rules.dividendRates.basic },
-    { limit: rules.additionalThreshold, rate: rules.dividendRates.higher },
-    { limit: Infinity, rate: rules.dividendRates.additional }
-  ];
-  let cursor = nonDividendTaxable;
-  const end = nonDividendTaxable + dividendTaxable;
-  for (const band of divBands) {
-    if (cursor >= end) break;
-    if (cursor >= band.limit) continue;
-    const slice = Math.min(end, band.limit) - cursor;
-    const taxFree = Math.min(slice, allowanceLeft);
-    allowanceLeft -= taxFree;
-    tax += (slice - taxFree) * band.rate;
-    cursor += slice;
+  if (!CK || !DESC) {
+    throw new Error('uk-ir35-rate: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
   }
-  return tax;
-}
 
-function computeCorporationTax(profit, rules) {
-  if (profit <= 0) return 0;
-  if (profit <= rules.corpSmallLimit) return profit * rules.corpSmallRate;
-  if (profit >= rules.corpMainLimit) return profit * rules.corpMainRate;
-  const mainTax = profit * rules.corpMainRate;
-  const relief = (rules.corpMainLimit - profit) * rules.corpMarginalFraction;
-  return Math.max(0, mainTax - relief);
-}
+  const engine = CK.createCalculatorEngine(DESC);
+  const P = DESC.params.uk2026_27;
 
-function calculateInside(rawParams) {
-  const p = normalizeParams(rawParams);
-  const rules = TAX_YEARS[p.taxYear];
-  const grossBilling = p.dayRate * p.workingDays;
-  const weeks = p.workingDays / 5;
-  const umbrellaMargin = Math.min(grossBilling, p.umbrellaMarginWeekly * weeks);
-  const availableFund = Math.max(0, grossBilling - umbrellaMargin);
-  const levyRate = p.applyLevy ? rules.apprenticeshipLevyRate : 0;
-  const threshold = rules.niSecondaryThreshold;
-  const thresholdFund = threshold * (1 + levyRate);
-  const grossSalary = availableFund <= thresholdFund
-    ? availableFund / (1 + levyRate)
-    : (availableFund + rules.niEmployerRate * threshold) / (1 + rules.niEmployerRate + levyRate);
-  const employerNi = Math.max(0, grossSalary - threshold) * rules.niEmployerRate;
-  const apprenticeshipLevy = grossSalary * levyRate;
-  const personalAllowance = computePersonalAllowance(grossSalary, rules);
-  const taxableSalary = Math.max(0, grossSalary - personalAllowance);
-  const bands = p.nation === 'scotland' ? rules.scotlandBands : rules.rukBands;
-  const incomeTax = computeNonDividendTax(taxableSalary, bands);
-  const employeeNi = computeEmployeeNi(grossSalary, rules);
-  const netTakeHome = Math.max(0, grossSalary - incomeTax - employeeNi);
-  return {
-    grossBilling,
-    umbrellaMargin,
-    employerNi,
-    apprenticeshipLevy,
-    employerCosts: employerNi + apprenticeshipLevy,
-    grossSalary,
-    personalAllowance,
-    incomeTax,
-    employeeNi,
-    personalTaxes: incomeTax + employeeNi,
-    netTakeHome,
-    netDaily: netTakeHome / p.workingDays,
-    netMonthly: netTakeHome / 12,
-    retentionPct: grossBilling > 0 ? (netTakeHome / grossBilling) * 100 : 0
-  };
-}
+  const TAX_YEARS = Object.freeze({
+    '2026-27': Object.freeze({ label: '2026/27', effectiveFrom: '2026-04-06', effectiveTo: '2027-04-05' }),
+    '2025-26': Object.freeze({ label: '2025/26', effectiveFrom: '2025-04-06', effectiveTo: '2026-04-05' })
+  });
 
-function calculateOutside(rawParams) {
-  const p = normalizeParams(rawParams);
-  const rules = TAX_YEARS[p.taxYear];
-  const grossBilling = p.dayRate * p.workingDays;
-  const expenses = Math.min(grossBilling, p.ltdExpensesAnnual);
-  const postExpense = Math.max(0, grossBilling - expenses);
+  const LAW_META = Object.freeze({
+    region: 'GB',
+    jurisdiction: 'UK-HMRC',
+    taxYear: '2026-27',
+    effectiveFrom: '2026-04-06',
+    effectiveTo: '2027-04-05',
+    reviewDue: '2027-04-01',
+    authority: 'HM Revenue & Customs (GOV.UK)',
+    officialUrl: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027',
+    checkedAt: '2026-12-31',
+    timeZone: 'Europe/London'
+  });
 
-  let directorSalary = Math.min(postExpense, p.directorSalary);
-  let employerNiSalary = p.employmentAllowance
-    ? 0
-    : Math.max(0, directorSalary - rules.niSecondaryThreshold) * rules.niEmployerRate;
+  const DEFAULT_PARAMS = Object.freeze({
+    dayRate: 550,
+    workingDays: 220,
+    taxYear: '2026-27',
+    nation: 'ruk',
+    umbrellaMarginWeekly: 25,
+    applyLevy: true,
+    ltdExpensesAnnual: 1800,
+    directorSalary: 12570,
+    employmentAllowance: false,
+    dividendCap: 'all'
+  });
 
-  // Ensure salary + employer NI never exceed available post-expense company revenue.
-  if (directorSalary + employerNiSalary > postExpense) {
-    if (p.employmentAllowance || postExpense <= rules.niSecondaryThreshold) {
-      directorSalary = postExpense;
-      employerNiSalary = 0;
-    } else {
-      directorSalary = (postExpense + rules.niEmployerRate * rules.niSecondaryThreshold) / (1 + rules.niEmployerRate);
-      employerNiSalary = Math.max(0, directorSalary - rules.niSecondaryThreshold) * rules.niEmployerRate;
+  function clampNumber(value, min, max, fallback) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(max, Math.max(min, num));
+  }
+
+  function roundHalfUp2(num) {
+    const scaled = Math.floor(Math.abs(num) * 100 + 0.5 + 1e-9);
+    return (num < 0 ? -scaled : scaled) / 100;
+  }
+
+  function normalizeParams(raw = {}) {
+    const safeRaw = raw && typeof raw === 'object' ? raw : {};
+    return {
+      dayRate: roundHalfUp2(clampNumber(safeRaw.dayRate, 50, 10000, DEFAULT_PARAMS.dayRate)),
+      workingDays: Math.round(clampNumber(safeRaw.workingDays, 1, 365, DEFAULT_PARAMS.workingDays)),
+      taxYear: Object.hasOwn(TAX_YEARS, safeRaw.taxYear) ? safeRaw.taxYear : DEFAULT_PARAMS.taxYear,
+      nation: safeRaw.nation === 'scotland' ? 'scotland' : 'ruk',
+      umbrellaMarginWeekly: roundHalfUp2(clampNumber(safeRaw.umbrellaMarginWeekly, 0, 500, DEFAULT_PARAMS.umbrellaMarginWeekly)),
+      applyLevy: safeRaw.applyLevy === undefined ? DEFAULT_PARAMS.applyLevy : Boolean(safeRaw.applyLevy),
+      ltdExpensesAnnual: roundHalfUp2(clampNumber(safeRaw.ltdExpensesAnnual, 0, 200000, DEFAULT_PARAMS.ltdExpensesAnnual)),
+      directorSalary: Number(safeRaw.directorSalary) === 5000 ? 5000 : 12570,
+      employmentAllowance: Boolean(safeRaw.employmentAllowance),
+      dividendCap: ['all', 'basic', '100k'].includes(safeRaw.dividendCap) ? safeRaw.dividendCap : 'all'
+    };
+  }
+
+  function toEngineInput(p) {
+    return {
+      dayRate: p.dayRate.toFixed(2),
+      workingDays: String(p.workingDays),
+      taxYear: p.taxYear,
+      nation: p.nation,
+      umbrellaMarginWeekly: p.umbrellaMarginWeekly.toFixed(2),
+      applyLevy: p.applyLevy,
+      ltdExpensesAnnual: p.ltdExpensesAnnual.toFixed(2),
+      directorSalary: String(p.directorSalary),
+      employmentAllowance: p.employmentAllowance,
+      dividendCap: p.dividendCap
+    };
+  }
+
+  function evalDateForTaxYear(taxYear) {
+    return taxYear === '2025-26' ? '2025-10-01' : DESC.LAW_META.effectiveFrom;
+  }
+
+  function gbp(minorBig) {
+    return Number(minorBig) / 100;
+  }
+
+  function evaluateOutputs(rawParams) {
+    const params = normalizeParams(rawParams);
+    const res = engine.evaluate(toEngineInput(params), {
+      evaluationDate: evalDateForTaxYear(params.taxYear)
+    });
+    if (!res || !res.actionsAllowed || !res.snapshot) {
+      throw new Error('uk-ir35-rate engine evaluation failed: ' + (res?.reason || 'unknown'));
     }
+    return { params, outputs: res.snapshot.outputs };
   }
 
-  const companyProfit = Math.max(0, postExpense - directorSalary - employerNiSalary);
-  const corpTax = computeCorporationTax(companyProfit, rules);
-  const distributableProfit = Math.max(0, companyProfit - corpTax);
-
-  let dividendsDrawn = distributableProfit;
-  if (p.dividendCap === 'basic') {
-    dividendsDrawn = Math.min(distributableProfit, Math.max(0, rules.niUpperLimit - directorSalary));
-  } else if (p.dividendCap === '100k') {
-    dividendsDrawn = Math.min(distributableProfit, Math.max(0, rules.taperStart - directorSalary));
+  function evalProgressiveTotal(amountMinor, bands, rateDenBig) {
+    let prev = 0n;
+    let numAcc = 0n;
+    for (const band of bands) {
+      if (amountMinor <= prev) break;
+      const upper = band.upTo === null ? amountMinor : BigInt(band.upTo);
+      const top = amountMinor < upper ? amountMinor : upper;
+      numAcc += (top - prev) * BigInt(band.rateNum);
+      if (band.upTo === null) break;
+      prev = upper;
+    }
+    return CK.divRoundBigInt(numAcc, rateDenBig, 'HALF_UP');
   }
-  const retainedProfit = Math.max(0, distributableProfit - dividendsDrawn);
 
-  const totalPersonalIncome = directorSalary + dividendsDrawn;
-  const personalAllowance = computePersonalAllowance(totalPersonalIncome, rules);
-  const nonDividendTaxable = Math.max(0, directorSalary - personalAllowance);
-  const unusedAllowance = Math.max(0, personalAllowance - directorSalary);
-  const dividendTaxable = Math.max(0, dividendsDrawn - unusedAllowance);
-
-  const bands = p.nation === 'scotland' ? rules.scotlandBands : rules.rukBands;
-  const incomeTaxSalary = computeNonDividendTax(nonDividendTaxable, bands);
-  const employeeNiSalary = computeEmployeeNi(directorSalary, rules);
-  const dividendTax = computeDividendTax(nonDividendTaxable, dividendTaxable, rules);
-  const totalPersonalTax = incomeTaxSalary + employeeNiSalary + dividendTax;
-  const netTakeHome = Math.max(0, totalPersonalIncome - totalPersonalTax);
-
-  return {
-    grossBilling,
-    expenses,
-    directorSalary,
-    employerNiSalary,
-    companyProfit,
-    corpTax,
-    corpTaxRatePct: companyProfit > 0 ? (corpTax / companyProfit) * 100 : 0,
-    distributableProfit,
-    dividendsDrawn,
-    retainedProfit,
-    totalPersonalIncome,
-    personalAllowance,
-    incomeTaxSalary,
-    employeeNiSalary,
-    dividendTax,
-    totalPersonalTax,
-    netTakeHome,
-    netDaily: netTakeHome / p.workingDays,
-    netMonthly: netTakeHome / 12,
-    retentionPct: grossBilling > 0 ? (netTakeHome / grossBilling) * 100 : 0
-  };
-}
-
-function solveEquivalentInsideRate(targetNetTakeHome, rawParams) {
-  if (targetNetTakeHome <= 0) return 0;
-  const p = normalizeParams(rawParams);
-  let lo = 0;
-  let hi = Math.max(5000, p.dayRate * 3);
-  while (calculateInside({ ...p, dayRate: hi }).netTakeHome < targetNetTakeHome && hi < 50000) {
-    hi *= 2;
+  function solveEquivalentInsideRate(targetNetTakeHome, rawParams) {
+    const targetNum = Number(targetNetTakeHome);
+    if (!Number.isFinite(targetNum) || targetNum <= 0) return 0;
+    const p = normalizeParams(rawParams);
+    const targetMinor = BigInt(Math.round(targetNum * 100));
+    if (targetMinor <= 0n) return 0;
+    const invBands = p.nation === 'scotland'
+      ? (p.taxYear === '2025-26' ? P.invScotBands2025 : P.invScotBands2026)
+      : P.invRukBands;
+    const eqGrossSal = evalProgressiveTotal(targetMinor, invBands, BigInt(P.invDen));
+    const fundBands = p.applyLevy ? P.salToFundLevy : P.salToFundNoLevy;
+    const eqAvailFund = evalProgressiveTotal(eqGrossSal, fundBands, 10000n);
+    const marginMinor = BigInt(Math.round(p.umbrellaMarginWeekly * 100));
+    const fullMargin = CK.divRoundBigInt(marginMinor * BigInt(p.workingDays), 5n, 'HALF_UP');
+    const eqBilling = eqAvailFund + fullMargin;
+    return gbp(CK.divRoundBigInt(eqBilling, BigInt(p.workingDays), 'HALF_UP'));
   }
-  for (let i = 0; i < 64; i++) {
-    const mid = (lo + hi) / 2;
-    const net = calculateInside({ ...p, dayRate: mid }).netTakeHome;
-    if (net < targetNetTakeHome) lo = mid;
-    else hi = mid;
+
+  function buildComparison(params, o) {
+    const grossBilling = gbp(o.grossBilling);
+    const insideNet = gbp(o.insideNetTakeHome);
+    const outsideNet = gbp(o.outsideNetTakeHome);
+    const outsideProfit = gbp(o.outsideCompanyProfit);
+    const outsideCorpTax = gbp(o.outsideCorpTax);
+    const inside = {
+      grossBilling,
+      umbrellaMargin: gbp(o.insideUmbrellaMargin),
+      employerNi: gbp(o.insideEmployerNi),
+      apprenticeshipLevy: gbp(o.insideLevy),
+      employerCosts: gbp(o.insideEmployerCosts),
+      grossSalary: gbp(o.insideGrossSalary),
+      personalAllowance: gbp(o.insidePA),
+      incomeTax: gbp(o.insideIncomeTax),
+      employeeNi: gbp(o.insideEmployeeNi),
+      personalTaxes: gbp(o.insidePersonalTaxes),
+      netTakeHome: insideNet,
+      netDaily: insideNet / params.workingDays,
+      netMonthly: insideNet / 12,
+      retentionPct: grossBilling > 0 ? (insideNet / grossBilling) * 100 : 0
+    };
+    const outside = {
+      grossBilling,
+      expenses: gbp(o.outsideExpenses),
+      directorSalary: gbp(o.outsideDirectorSalary),
+      employerNiSalary: gbp(o.outsideEmployerNiSalary),
+      companyProfit: outsideProfit,
+      corpTax: outsideCorpTax,
+      corpTaxRatePct: outsideProfit > 0 ? (outsideCorpTax / outsideProfit) * 100 : 0,
+      distributableProfit: gbp(o.outsideDistributableProfit),
+      dividendsDrawn: gbp(o.outsideDividendsDrawn),
+      retainedProfit: gbp(o.outsideRetainedProfit),
+      totalPersonalIncome: gbp(o.outsideTotalPersonalIncome),
+      personalAllowance: gbp(o.outsidePA),
+      incomeTaxSalary: gbp(o.outsideIncomeTaxSalary),
+      employeeNiSalary: gbp(o.outsideEmployeeNiSalary),
+      dividendTax: gbp(o.outsideDividendTax),
+      totalPersonalTax: gbp(o.outsideTotalPersonalTax),
+      netTakeHome: outsideNet,
+      netDaily: outsideNet / params.workingDays,
+      netMonthly: outsideNet / 12,
+      retentionPct: grossBilling > 0 ? (outsideNet / grossBilling) * 100 : 0
+    };
+    return {
+      params,
+      inside,
+      outside,
+      diffAnnual: gbp(o.diffAnnual),
+      diffDaily: outside.netDaily - inside.netDaily,
+      betterMode: o.betterMode,
+      equivalentInsideDayRate: gbp(o.equivInsideDayRate),
+      equivalentInsideAnnual: gbp(o.equivInsideAnnual)
+    };
   }
-  return (lo + hi) / 2;
-}
 
-function calculateComparison(rawParams) {
-  const params = normalizeParams(rawParams);
-  const inside = calculateInside(params);
-  const outside = calculateOutside(params);
-  const diffAnnual = outside.netTakeHome - inside.netTakeHome;
-  const diffDaily = outside.netDaily - inside.netDaily;
-  const betterMode = Math.abs(diffAnnual) < 1 ? 'equal' : diffAnnual > 0 ? 'outside' : 'inside';
-  const equivalentInsideDayRate = solveEquivalentInsideRate(outside.netTakeHome, params);
-  return {
-    params,
-    inside,
-    outside,
-    diffAnnual,
-    diffDaily,
-    betterMode,
-    equivalentInsideDayRate,
-    equivalentInsideAnnual: equivalentInsideDayRate * params.workingDays
-  };
-}
+  function calculateInside(rawParams) {
+    const { params, outputs } = evaluateOutputs(rawParams);
+    return buildComparison(params, outputs).inside;
+  }
 
-if (typeof module !== 'undefined') {
-  module.exports = {
+  function calculateOutside(rawParams) {
+    const { params, outputs } = evaluateOutputs(rawParams);
+    return buildComparison(params, outputs).outside;
+  }
+
+  function calculateComparison(rawParams) {
+    const { params, outputs } = evaluateOutputs(rawParams);
+    return buildComparison(params, outputs);
+  }
+
+  function evaluate(input, options) {
+    return engine.evaluate(input, options);
+  }
+
+  return Object.freeze({
     TAX_YEARS,
+    LAW_META,
     DEFAULT_PARAMS,
     normalizeParams,
     calculateInside,
     calculateOutside,
     solveEquivalentInsideRate,
-    calculateComparison
-  };
-}
+    calculateComparison,
+    evaluate
+  });
+});
